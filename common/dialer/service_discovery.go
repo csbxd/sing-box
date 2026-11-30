@@ -3,6 +3,7 @@ package dialer
 import (
 	"context"
 	"net"
+	"net/netip"
 	"strings"
 	"time"
 
@@ -15,7 +16,10 @@ import (
 	N "github.com/sagernet/sing/common/network"
 )
 
-var _ ParallelInterfaceResolveDialer = (*serviceDiscoveryDialer)(nil)
+var (
+	_ ResolveDialer         = (*serviceDiscoveryDialer)(nil)
+	_ ParallelNetworkDialer = (*serviceDiscoveryDialer)(nil)
+)
 
 type serviceDiscoveryDialer struct {
 	dialer  N.Dialer
@@ -24,9 +28,14 @@ type serviceDiscoveryDialer struct {
 	options option.ServiceDiscoveryQueryOptions
 }
 
+func (d *serviceDiscoveryDialer) matches(destination M.Socksaddr) bool {
+	return destination.Addr == d.server.Addr &&
+		strings.EqualFold(strings.TrimSuffix(destination.Fqdn, "."), strings.TrimSuffix(d.server.Fqdn, ".")) &&
+		(d.server.Port == 0 || destination.Port == d.server.Port)
+}
+
 func (d *serviceDiscoveryDialer) destinations(ctx context.Context, destination M.Socksaddr) ([]M.Socksaddr, error) {
-	if destination.Addr != d.server.Addr || !strings.EqualFold(strings.TrimSuffix(destination.Fqdn, "."), strings.TrimSuffix(d.server.Fqdn, ".")) ||
-		d.server.Port != 0 && destination.Port != d.server.Port {
+	if !d.matches(destination) {
 		return []M.Socksaddr{destination}, nil
 	}
 	addresses, err := d.manager.Discover(ctx, d.options)
@@ -63,11 +72,20 @@ func (d *serviceDiscoveryDialer) DialContext(ctx context.Context, network string
 }
 
 func (d *serviceDiscoveryDialer) ListenPacket(ctx context.Context, destination M.Socksaddr) (net.PacketConn, error) {
-	return d.listenPacket(ctx, destination, nil, nil, nil, 0, false)
+	return d.listenPacket(ctx, destination, d.listenPacketDirect)
 }
 
-func (d *serviceDiscoveryDialer) DialParallelInterface(ctx context.Context, network string, destination M.Socksaddr, strategy *C.NetworkStrategy, interfaceType, fallbackInterfaceType []C.InterfaceType, fallbackDelay time.Duration) (net.Conn, error) {
-	parallel, ok := d.dialer.(ParallelInterfaceDialer)
+func (d *serviceDiscoveryDialer) DialParallelNetwork(ctx context.Context, network string, destination M.Socksaddr, destinationAddresses []netip.Addr, strategy *C.NetworkStrategy, interfaceType, fallbackInterfaceType []C.InterfaceType, fallbackDelay time.Duration) (net.Conn, error) {
+	parallel, ok := d.dialer.(ParallelNetworkDialer)
+	if !d.matches(destination) {
+		if ok {
+			return parallel.DialParallelNetwork(ctx, network, destination, destinationAddresses, strategy, interfaceType, fallbackInterfaceType, fallbackDelay)
+		}
+		if len(destinationAddresses) != 0 {
+			return N.DialSerial(ctx, d.dialer, network, destination, destinationAddresses)
+		}
+		return d.dialer.DialContext(ctx, network, destination)
+	}
 	if !ok {
 		return d.DialContext(ctx, network, destination)
 	}
@@ -77,7 +95,9 @@ func (d *serviceDiscoveryDialer) DialParallelInterface(ctx context.Context, netw
 	}
 	var errs []error
 	for _, actual := range destinations {
-		conn, err := parallel.DialParallelInterface(ctx, network, actual, strategy, interfaceType, fallbackInterfaceType, fallbackDelay)
+		// Discovery selects an entire IP:port. Caller DNS addresses apply
+		// to the original target, not this discovered endpoint.
+		conn, err := parallel.DialParallelNetwork(ctx, network, actual, nil, strategy, interfaceType, fallbackInterfaceType, fallbackDelay)
 		if err == nil {
 			return conn, nil
 		}
@@ -89,24 +109,46 @@ func (d *serviceDiscoveryDialer) DialParallelInterface(ctx context.Context, netw
 	return nil, E.Errors(errs...)
 }
 
-func (d *serviceDiscoveryDialer) ListenSerialInterfacePacket(ctx context.Context, destination M.Socksaddr, strategy *C.NetworkStrategy, interfaceType, fallbackInterfaceType []C.InterfaceType, fallbackDelay time.Duration) (net.PacketConn, error) {
-	return d.listenPacket(ctx, destination, strategy, interfaceType, fallbackInterfaceType, fallbackDelay, true)
+func (d *serviceDiscoveryDialer) ListenSerialNetworkPacket(ctx context.Context, destination M.Socksaddr, destinationAddresses []netip.Addr, strategy *C.NetworkStrategy, interfaceType, fallbackInterfaceType []C.InterfaceType, fallbackDelay time.Duration) (net.PacketConn, netip.Addr, error) {
+	parallel, ok := d.dialer.(ParallelNetworkDialer)
+	if !d.matches(destination) {
+		if ok {
+			return parallel.ListenSerialNetworkPacket(ctx, destination, destinationAddresses, strategy, interfaceType, fallbackInterfaceType, fallbackDelay)
+		}
+		if len(destinationAddresses) != 0 {
+			return N.ListenSerial(ctx, d.dialer, destination, destinationAddresses)
+		}
+		conn, err := d.dialer.ListenPacket(ctx, destination)
+		return conn, netip.Addr{}, err
+	}
+	listen := d.listenPacketDirect
+	if ok {
+		listen = func(ctx context.Context, actual M.Socksaddr) (net.PacketConn, netip.Addr, error) {
+			return parallel.ListenSerialNetworkPacket(ctx, actual, nil, strategy, interfaceType, fallbackInterfaceType, fallbackDelay)
+		}
+	}
+	conn, err := d.listenPacket(ctx, destination, listen)
+	// The connection already translates the logical destination, including its port.
+	return conn, netip.Addr{}, err
 }
 
-func (d *serviceDiscoveryDialer) listenPacket(ctx context.Context, destination M.Socksaddr, strategy *C.NetworkStrategy, interfaceType, fallbackInterfaceType []C.InterfaceType, fallbackDelay time.Duration, useInterface bool) (net.PacketConn, error) {
+func (d *serviceDiscoveryDialer) listenPacketDirect(ctx context.Context, actual M.Socksaddr) (net.PacketConn, netip.Addr, error) {
+	conn, err := d.dialer.ListenPacket(ctx, actual)
+	return conn, netip.Addr{}, err
+}
+
+func (d *serviceDiscoveryDialer) listenPacket(ctx context.Context, destination M.Socksaddr, listen func(context.Context, M.Socksaddr) (net.PacketConn, netip.Addr, error)) (net.PacketConn, error) {
 	destinations, err := d.destinations(ctx, destination)
 	if err != nil {
 		return nil, err
 	}
 	var errs []error
 	for _, actual := range destinations {
-		var conn net.PacketConn
-		if parallel, ok := d.dialer.(ParallelInterfaceDialer); ok && useInterface {
-			conn, err = parallel.ListenSerialInterfacePacket(ctx, actual, strategy, interfaceType, fallbackInterfaceType, fallbackDelay)
-		} else {
-			conn, err = d.dialer.ListenPacket(ctx, actual)
-		}
+		conn, selected, err := listen(ctx, actual)
 		if err == nil {
+			if selected.IsValid() && selected != actual.Addr {
+				actual = M.SocksaddrFrom(selected, actual.Port)
+			}
 			if actual == destination {
 				return conn, nil
 			}

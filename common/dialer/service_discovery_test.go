@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/sagernet/sing-box/adapter"
+	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/option"
 	M "github.com/sagernet/sing/common/metadata"
 	"github.com/sagernet/sing/service"
@@ -46,7 +47,7 @@ func TestServiceDiscoveryTCP(t *testing.T) {
 	for _, parallel := range []bool{false, true} {
 		var conn net.Conn
 		if parallel {
-			conn, err = d.(ParallelInterfaceDialer).DialParallelInterface(ctx, "tcp", server.Build(), nil, nil, nil, 0)
+			conn, err = d.(ParallelNetworkDialer).DialParallelNetwork(ctx, "tcp", server.Build(), []netip.Addr{netip.MustParseAddr("192.0.2.1")}, nil, nil, nil, 0)
 		} else {
 			conn, err = d.DialContext(ctx, "tcp", server.Build())
 		}
@@ -81,7 +82,9 @@ func TestServiceDiscoveryUDP(t *testing.T) {
 	for _, parallel := range []bool{false, true} {
 		var conn net.PacketConn
 		if parallel {
-			conn, err = d.(ParallelInterfaceDialer).ListenSerialInterfacePacket(ctx, server.Build(), nil, nil, nil, 0)
+			var selected netip.Addr
+			conn, selected, err = d.(ParallelNetworkDialer).ListenSerialNetworkPacket(ctx, server.Build(), []netip.Addr{netip.MustParseAddr("192.0.2.1")}, nil, nil, nil, 0)
+			require.False(t, selected.IsValid(), "discovery already maps the complete endpoint")
 		} else {
 			conn, err = d.ListenPacket(ctx, server.Build())
 		}
@@ -114,4 +117,78 @@ func TestServiceDiscoveryDisabledAndInvalid(t *testing.T) {
 	require.ErrorContains(t, err, "sd server not found")
 	_, err = New(t.Context(), nodeOptions(), false)
 	require.ErrorContains(t, err, "supported node dialer")
+}
+
+type networkDiscoveryTestDialer struct {
+	ctx                 context.Context
+	target              M.Socksaddr
+	addresses           []netip.Addr
+	strategy            *C.NetworkStrategy
+	preferred, fallback []C.InterfaceType
+	delay               time.Duration
+	packet              net.PacketConn
+	conn                net.Conn
+	selected            netip.Addr
+	err                 error
+}
+
+func (d *networkDiscoveryTestDialer) DialContext(context.Context, string, M.Socksaddr) (net.Conn, error) {
+	return nil, errors.New("unexpected ordinary dial")
+}
+
+func (d *networkDiscoveryTestDialer) ListenPacket(context.Context, M.Socksaddr) (net.PacketConn, error) {
+	return nil, errors.New("unexpected ordinary listen")
+}
+
+func (d *networkDiscoveryTestDialer) record(ctx context.Context, target M.Socksaddr, addresses []netip.Addr, strategy *C.NetworkStrategy, preferred, fallback []C.InterfaceType, delay time.Duration) {
+	d.ctx, d.target, d.addresses, d.strategy = ctx, target, addresses, strategy
+	d.preferred, d.fallback, d.delay = preferred, fallback, delay
+}
+
+func (d *networkDiscoveryTestDialer) DialParallelNetwork(ctx context.Context, _ string, target M.Socksaddr, addresses []netip.Addr, strategy *C.NetworkStrategy, preferred, fallback []C.InterfaceType, delay time.Duration) (net.Conn, error) {
+	d.record(ctx, target, addresses, strategy, preferred, fallback, delay)
+	return d.conn, d.err
+}
+
+func (d *networkDiscoveryTestDialer) ListenSerialNetworkPacket(ctx context.Context, target M.Socksaddr, addresses []netip.Addr, strategy *C.NetworkStrategy, preferred, fallback []C.InterfaceType, delay time.Duration) (net.PacketConn, netip.Addr, error) {
+	d.record(ctx, target, addresses, strategy, preferred, fallback, delay)
+	return d.packet, d.selected, d.err
+}
+
+func TestServiceDiscoveryParallelNetworkAuxiliary(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	conn, peer := net.Pipe()
+	defer conn.Close()
+	defer peer.Close()
+	packet, err := net.ListenPacket("udp", "127.0.0.1:0")
+	require.NoError(t, err)
+	defer packet.Close()
+	ip := netip.MustParseAddr("192.0.2.2")
+	ips := []netip.Addr{netip.MustParseAddr("192.0.2.1"), ip}
+	strategy := C.NetworkStrategyFallback
+	preferred, fallback := []C.InterfaceType{C.InterfaceTypeCellular}, []C.InterfaceType{C.InterfaceTypeEthernet}
+	target := M.Socksaddr{Fqdn: "aux.invalid", Port: 443}
+	lower := &networkDiscoveryTestDialer{conn: conn, packet: packet, selected: ip}
+	sd := &fakeServiceDiscovery{err: errors.New("auxiliary must not use discovery")}
+	d := &serviceDiscoveryDialer{dialer: lower, manager: sd, server: M.Socksaddr{Fqdn: "node.invalid", Port: 443}}
+	got, err := d.DialParallelNetwork(ctx, "tcp", target, ips, &strategy, preferred, fallback, time.Second)
+	require.NoError(t, err)
+	require.Same(t, conn, got)
+	output, selected, err := d.ListenSerialNetworkPacket(ctx, target, ips, &strategy, preferred, fallback, time.Second)
+	require.NoError(t, err)
+	require.Same(t, packet, output)
+	require.Equal(t, ip, selected)
+	require.Same(t, ctx, lower.ctx)
+	require.Equal(t, target, lower.target)
+	require.Equal(t, ips, lower.addresses)
+	require.Same(t, &strategy, lower.strategy)
+	require.Equal(t, preferred, lower.preferred)
+	require.Equal(t, fallback, lower.fallback)
+	require.Equal(t, time.Second, lower.delay)
+	require.Zero(t, sd.calls.Load())
+	cancel()
+	lower.err = ctx.Err()
+	_, err = d.DialParallelNetwork(ctx, "tcp", target, ips, &strategy, preferred, fallback, time.Second)
+	require.ErrorIs(t, err, context.Canceled)
 }
