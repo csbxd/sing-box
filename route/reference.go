@@ -37,28 +37,14 @@ func NewReferenceManager(ctx context.Context, logger log.ContextLogger, options 
 		staticOutbounds  []string
 		staticTransports []string
 	)
-	if options.NTP != nil && options.NTP.Enabled {
+	if options.NTP != nil && options.NTP.Enabled && options.NTP.Detour != "" {
 		staticOutbounds = append(staticOutbounds, options.NTP.Detour)
-		staticTransports = append(staticTransports, domainResolverServer(options.NTP.DialerOptions))
 	}
-	domainResolvers := make(map[string]string)
 	for _, outboundOptions := range options.Outbounds {
-		dialerOptionsWrapper, isDialerOptionsWrapper := outboundOptions.Options.(option.DialerOptionsWrapper)
-		if isDialerOptionsWrapper {
-			domainResolvers[outboundOptions.Tag] = domainResolverServer(dialerOptionsWrapper.TakeDialerOptions())
-		}
+		staticTransports = appendDomainResolver(staticTransports, outboundOptions.Options)
 	}
 	for _, endpointOptions := range options.Endpoints {
-		dialerOptionsWrapper, isDialerOptionsWrapper := endpointOptions.Options.(option.DialerOptionsWrapper)
-		if isDialerOptionsWrapper {
-			domainResolvers[endpointOptions.Tag] = domainResolverServer(dialerOptionsWrapper.TakeDialerOptions())
-		}
-	}
-	for _, inboundOptions := range options.Inbounds {
-		hysteria2Options, isHysteria2 := inboundOptions.Options.(*option.Hysteria2InboundOptions)
-		if isHysteria2 && hysteria2Options.Realm != nil && hysteria2Options.Realm.STUNDomainResolver != nil {
-			staticTransports = append(staticTransports, hysteria2Options.Realm.STUNDomainResolver.Server)
-		}
+		staticTransports = appendDomainResolver(staticTransports, endpointOptions.Options)
 	}
 	var (
 		rules    []option.Rule
