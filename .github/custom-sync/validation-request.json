@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "request_id": "weekly-20261130-custom-tls-readonly",
+  "request_id": "weekly-20261130-custom-network-readonly",
   "targets": [
     {
       "branch": "custom-dev",
