@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "request_id": "weekly-20261123-reviewed-all",
+  "request_id": "weekly-20261130-reviewed-all",
   "targets": [
     {
       "branch": "archive",
@@ -179,8 +179,8 @@
     {
       "branch": "docs",
       "expected_head": "bb4c016a47cd26246a5ad8c222cc024d47122113",
-      "upstream_sha": "bb4c016a47cd26246a5ad8c222cc024d47122113",
-      "expected_tree": "0ce203dabea908838b6241223c083c25b46936fa"
+      "upstream_sha": "ee93dc10dc21d19e98d9f35951ef48e29232d86a",
+      "expected_tree": "921c81770de7be5faa2163e7bd04e032b71c1649"
     },
     {
       "branch": "draft-windows-auto-redirect",
@@ -226,15 +226,15 @@
     },
     {
       "branch": "stable",
-      "expected_head": "d4d6fa4239066bfe6a239f1415f0ed390ccae408",
-      "upstream_sha": "f0fbf236f83e78881bbb6b0ac23bd2075c601450",
-      "expected_tree": "b56b1d33a5c22b1948e39b21b34ee8732db34ce5"
+      "expected_head": "86e482b350e4df89c1330611cf0c52cc91b7ed2b",
+      "upstream_sha": "7359b04327751b8f57bee92b72bc5436e3b1ce42",
+      "expected_tree": "1d419c3c70c156897b314399227f6474bb467cff"
     },
     {
       "branch": "testing",
-      "expected_head": "eb57ec654bedb2cd922f4d6ca4a8430afba44b99",
-      "upstream_sha": "039d829d20c7bfb963dd73113afa9f2d1f080a70",
-      "expected_tree": "2c081fbb9616ded107a68485c6b9c5f70a12679f"
+      "expected_head": "aa3e309fe20c4f2614c89efbb03d4c8e14f7aab9",
+      "upstream_sha": "725409714cdf5fbe60a987b0691e1a801a99973c",
+      "expected_tree": "09e2424a2fb60c962d675bc47f1d7331bf1ec316"
     },
     {
       "branch": "unstable",
@@ -250,9 +250,9 @@
     },
     {
       "branch": "custom-dev",
-      "expected_head": "a483e1cf4d62eca10bbc2a99786694ac203c996e",
-      "upstream_sha": "039d829d20c7bfb963dd73113afa9f2d1f080a70",
-      "expected_tree": "a115519ea2ce29270c9148d8bdfb0dd343c840b3"
+      "expected_head": "6579a4af44ef22c3d7a17fe087a621159ec231b8",
+      "upstream_sha": "725409714cdf5fbe60a987b0691e1a801a99973c",
+      "expected_tree": "e820a36ee8d1037c04a0d7aa94ed855239c84c67"
     }
   ]
 }
