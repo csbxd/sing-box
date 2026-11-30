@@ -1,21 +1,21 @@
 {
   "schema": 2,
-  "request_id": "weekly-20261123-reviewed-candidate-v1",
+  "request_id": "weekly-20261130-noncustom-preflight",
   "targets": [
     {
+      "branch": "docs",
+      "expected_head": "bb4c016a47cd26246a5ad8c222cc024d47122113",
+      "upstream_sha": "ee93dc10dc21d19e98d9f35951ef48e29232d86a"
+    },
+    {
       "branch": "stable",
-      "expected_head": "d4d6fa4239066bfe6a239f1415f0ed390ccae408",
-      "upstream_sha": "f0fbf236f83e78881bbb6b0ac23bd2075c601450"
+      "expected_head": "86e482b350e4df89c1330611cf0c52cc91b7ed2b",
+      "upstream_sha": "7359b04327751b8f57bee92b72bc5436e3b1ce42"
     },
     {
       "branch": "testing",
-      "expected_head": "eb57ec654bedb2cd922f4d6ca4a8430afba44b99",
-      "upstream_sha": "039d829d20c7bfb963dd73113afa9f2d1f080a70"
-    },
-    {
-      "branch": "custom-dev",
-      "expected_head": "a483e1cf4d62eca10bbc2a99786694ac203c996e",
-      "upstream_sha": "039d829d20c7bfb963dd73113afa9f2d1f080a70"
+      "expected_head": "aa3e309fe20c4f2614c89efbb03d4c8e14f7aab9",
+      "upstream_sha": "725409714cdf5fbe60a987b0691e1a801a99973c"
     }
   ]
 }
