@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "request_id": "weekly-20261123-public-core-c5",
-  "tag": "v1.15.0-alpha.13.c5",
-  "source_sha": "8c31bc2c8ca521d50d6422f6f7b71d3e84ed4b03",
-  "source_tree": "a115519ea2ce29270c9148d8bdfb0dd343c840b3",
-  "source_fingerprint": "b80af911860d69a720d9b18340d18bc35492cc84850b3e217ae5573447d1402f"
+  "request_id": "weekly-20261130-public-core-alpha15-c1",
+  "tag": "v1.15.0-alpha.15.c1",
+  "source_sha": "94ec8856396d42672f9360c29b45a1eef8bb04a0",
+  "source_tree": "e820a36ee8d1037c04a0d7aa94ed855239c84c67",
+  "source_fingerprint": "763112b1c4a862a73200692d7dc5843fa255f785462ee99b7ef2418e3fdecd47"
 }
