@@ -207,14 +207,14 @@
     "docs": {
       "branch": "docs",
       "skip": false,
-      "upstream_sha": "bb4c016a47cd26246a5ad8c222cc024d47122113",
+      "upstream_sha": "ee93dc10dc21d19e98d9f35951ef48e29232d86a",
       "replay_commits": [],
-      "previous_head": "898adc512e0fa152bec99675153f65bb716914c4",
-      "source_sha": "bb4c016a47cd26246a5ad8c222cc024d47122113",
-      "source_tree": "0ce203dabea908838b6241223c083c25b46936fa",
-      "source_fingerprint": "6858fd1e7182b8c014a4953afcb3b8ffa5fe86efd652d55ac74d4518e98c2212",
+      "previous_head": "bb4c016a47cd26246a5ad8c222cc024d47122113",
+      "source_sha": "ee93dc10dc21d19e98d9f35951ef48e29232d86a",
+      "source_tree": "921c81770de7be5faa2163e7bd04e032b71c1649",
+      "source_fingerprint": "0c26befbf79ae0e09ac60e3cf0a6ede6d2be6ca8f5f30170b51b0afe4ad1557d",
       "mapping": [],
-      "backup_branch": "backup/sync-weekly-20261026-reviewed-subset/docs"
+      "backup_branch": "backup/sync-weekly-20261130-reviewed-all/docs"
     },
     "draft-windows-auto-redirect": {
       "upstream_sha": "b1b6bf07ae7c9166bb4fd732ac9bc0a24991efde",
@@ -268,20 +268,20 @@
     "stable": {
       "branch": "stable",
       "skip": false,
-      "upstream_sha": "f0fbf236f83e78881bbb6b0ac23bd2075c601450",
+      "upstream_sha": "7359b04327751b8f57bee92b72bc5436e3b1ce42",
       "replay_commits": [
         "cc9529990cca8510c2f14290e2c4d6950da03540",
         "a3821e4405e74660726c5b9337181ae2c5306652",
         "03084bb02bc2fc2e628c4d047a482f1a127ac49d"
       ],
-      "previous_head": "d4d6fa4239066bfe6a239f1415f0ed390ccae408",
-      "source_sha": "86e482b350e4df89c1330611cf0c52cc91b7ed2b",
-      "source_tree": "b56b1d33a5c22b1948e39b21b34ee8732db34ce5",
-      "source_fingerprint": "8792e9b9ea69576b602e454012a9627788cc00b97d86d2c5d9d590db9c5a87ef",
+      "previous_head": "86e482b350e4df89c1330611cf0c52cc91b7ed2b",
+      "source_sha": "12a78164c79a40136aec27fd3b4a8e8243611d81",
+      "source_tree": "1d419c3c70c156897b314399227f6474bb467cff",
+      "source_fingerprint": "5756c9fcb407352db36e877a8f3ef1df322ff75a38cc4dcd5d409d83fab472a5",
       "mapping": [
         {
           "original": "cc9529990cca8510c2f14290e2c4d6950da03540",
-          "cherry_pick": "e411f59bcd92a9ea2980fc9eb8a1888e75b33e8a",
+          "cherry_pick": "0198ae2e9c3bf7ea01d351fde88dbdfa58cd2258",
           "patch_id": "72172a638405a878f1e012e0296bc6af46052c72",
           "original_patch_id": "72172a638405a878f1e012e0296bc6af46052c72",
           "metadata_sha256": "bb69d7af7b198c2c3caa4cb6e85f32e3ab25c34ba255d74003d7045f977d81bf",
@@ -290,7 +290,7 @@
         },
         {
           "original": "a3821e4405e74660726c5b9337181ae2c5306652",
-          "cherry_pick": "79400ae5e9ab21f5335e578e6d27846e6ae08526",
+          "cherry_pick": "d78d7b4c255e7465a6a1517b9e2678b2d5e45095",
           "patch_id": "b192c37ed8c204380c77c094d9470a61c6e93b3c",
           "original_patch_id": "b192c37ed8c204380c77c094d9470a61c6e93b3c",
           "metadata_sha256": "eebad59e8990e76897915d02610ec310d85efbce9c348dc14ee8fe80d3903a4f",
@@ -299,7 +299,7 @@
         },
         {
           "original": "03084bb02bc2fc2e628c4d047a482f1a127ac49d",
-          "cherry_pick": "86e482b350e4df89c1330611cf0c52cc91b7ed2b",
+          "cherry_pick": "12a78164c79a40136aec27fd3b4a8e8243611d81",
           "patch_id": "2941ccd73f259e11f4c74cfe481325764c4c0dbc",
           "original_patch_id": "2941ccd73f259e11f4c74cfe481325764c4c0dbc",
           "metadata_sha256": "bea42ce00f906dcffbd19d895fc8a3d211b0b60911eecc6417be4d17e1fade80",
@@ -307,25 +307,25 @@
           "patch_equivalence": "exact"
         }
       ],
-      "backup_branch": "backup/sync-weekly-20261123-reviewed-all/stable"
+      "backup_branch": "backup/sync-weekly-20261130-reviewed-all/stable"
     },
     "testing": {
       "branch": "testing",
       "skip": false,
-      "upstream_sha": "039d829d20c7bfb963dd73113afa9f2d1f080a70",
+      "upstream_sha": "725409714cdf5fbe60a987b0691e1a801a99973c",
       "replay_commits": [
         "98a5602deeefd47125c056a0c616e547a7ea697a",
         "be4fdc3e20120d6021b85835eb420dfc350f50a6",
         "03084bb02bc2fc2e628c4d047a482f1a127ac49d"
       ],
-      "previous_head": "eb57ec654bedb2cd922f4d6ca4a8430afba44b99",
-      "source_sha": "aa3e309fe20c4f2614c89efbb03d4c8e14f7aab9",
-      "source_tree": "2c081fbb9616ded107a68485c6b9c5f70a12679f",
-      "source_fingerprint": "2b2eccf8858046251f9663f2f7b12eeddd82fdb9980e49dd5053da843ace5418",
+      "previous_head": "aa3e309fe20c4f2614c89efbb03d4c8e14f7aab9",
+      "source_sha": "99a79d0a6c3022b9473166342137b78efc4083d9",
+      "source_tree": "09e2424a2fb60c962d675bc47f1d7331bf1ec316",
+      "source_fingerprint": "940c31c08f8a2c21a7b344b41991d6cc5609cd8aa5f5021c51ad48cd8a256d29",
       "mapping": [
         {
           "original": "98a5602deeefd47125c056a0c616e547a7ea697a",
-          "cherry_pick": "cdbeab2ce7ca45a4bd18e93782215725c5bd32ba",
+          "cherry_pick": "7299ee049aba62dcc551cd328680dde1cd5a7026",
           "patch_id": "72172a638405a878f1e012e0296bc6af46052c72",
           "original_patch_id": "72172a638405a878f1e012e0296bc6af46052c72",
           "metadata_sha256": "a2a238f3b683d08381f53dfb62c905c1d93b8d69dc17b0935a83f19ddb8b63f7",
@@ -334,7 +334,7 @@
         },
         {
           "original": "be4fdc3e20120d6021b85835eb420dfc350f50a6",
-          "cherry_pick": "06b6cecd4454f8eb0ad718ed7360bda28338418e",
+          "cherry_pick": "12b466c78638b3ae3908c84cf6eb8fe276297013",
           "patch_id": "b192c37ed8c204380c77c094d9470a61c6e93b3c",
           "original_patch_id": "b192c37ed8c204380c77c094d9470a61c6e93b3c",
           "metadata_sha256": "7c77f45a4d3c38dbe1c18264d12f23625acc2134bf78138a333b6c2bab75a88e",
@@ -343,7 +343,7 @@
         },
         {
           "original": "03084bb02bc2fc2e628c4d047a482f1a127ac49d",
-          "cherry_pick": "aa3e309fe20c4f2614c89efbb03d4c8e14f7aab9",
+          "cherry_pick": "99a79d0a6c3022b9473166342137b78efc4083d9",
           "patch_id": "2941ccd73f259e11f4c74cfe481325764c4c0dbc",
           "original_patch_id": "2941ccd73f259e11f4c74cfe481325764c4c0dbc",
           "metadata_sha256": "bea42ce00f906dcffbd19d895fc8a3d211b0b60911eecc6417be4d17e1fade80",
@@ -351,7 +351,7 @@
           "patch_equivalence": "exact"
         }
       ],
-      "backup_branch": "backup/sync-weekly-20261123-reviewed-all/testing"
+      "backup_branch": "backup/sync-weekly-20261130-reviewed-all/testing"
     },
     "unstable": {
       "upstream_sha": "5b29fd3be47f204a331e3baa6bbac202bb4126ea",
@@ -370,26 +370,41 @@
     "custom-dev": {
       "branch": "custom-dev",
       "skip": false,
-      "upstream_sha": "039d829d20c7bfb963dd73113afa9f2d1f080a70",
+      "upstream_sha": "725409714cdf5fbe60a987b0691e1a801a99973c",
       "replay_commits": [
+        "4a0c2e6e36d288629cfd8dbc2a6ab2e1fe799e4d",
         "bdfede69ea4cba6f654dd19ad90c2cb62f465be6",
+        "cac9b1cc1d14eb6277202e9b35f312a2a5428d96",
+        "ed74aa0ec8c081ba45b3af00bbf72e752afcd4c0",
         "8eedb38da3d5a7ab6c06356210c93301ed55d733",
+        "5585ead2a46bd5f0fceefeb4591e5839b25c77bc",
+        "b7cb2ccf4b1c0f177376da37794ec23bdcb2c6da",
         "61a73e57fa2ab7407b5352b65c6843778c8b78d4",
         "db2b6633159d9ee2b5753174162e22c22296a95b",
         "74b80933b00712b40b2266985f3af8efbdf1ba6d",
         "03084bb02bc2fc2e628c4d047a482f1a127ac49d",
         "2d09e27c9d3960211d31f0f2d39f8450912e06e9",
         "70d54d9bfa367055cb1713c9cadc9ead3df9a565",
-        "003f9aeb8896f8bf3be5ccb0ef34f2813860233d"
+        "003f9aeb8896f8bf3be5ccb0ef34f2813860233d",
+        "e695df6ee55d021e700282fcb71a6a7e3292f898"
       ],
-      "previous_head": "a483e1cf4d62eca10bbc2a99786694ac203c996e",
-      "source_sha": "8c31bc2c8ca521d50d6422f6f7b71d3e84ed4b03",
-      "source_tree": "a115519ea2ce29270c9148d8bdfb0dd343c840b3",
-      "source_fingerprint": "b80af911860d69a720d9b18340d18bc35492cc84850b3e217ae5573447d1402f",
+      "previous_head": "6579a4af44ef22c3d7a17fe087a621159ec231b8",
+      "source_sha": "94ec8856396d42672f9360c29b45a1eef8bb04a0",
+      "source_tree": "e820a36ee8d1037c04a0d7aa94ed855239c84c67",
+      "source_fingerprint": "763112b1c4a862a73200692d7dc5843fa255f785462ee99b7ef2418e3fdecd47",
       "mapping": [
         {
+          "original": "4a0c2e6e36d288629cfd8dbc2a6ab2e1fe799e4d",
+          "cherry_pick": "44c7e7a05bdcbd2adc995bf06425573e43999b3e",
+          "patch_id": "1dccad5ebc8960e5c7d34444d4909825804ec2e0",
+          "original_patch_id": "1dccad5ebc8960e5c7d34444d4909825804ec2e0",
+          "metadata_sha256": "ce69778dd75ab6cf9795c61b283de7af94ba1f7149233117365d1097aee99c27",
+          "metadata_preserved": true,
+          "patch_equivalence": "exact"
+        },
+        {
           "original": "bdfede69ea4cba6f654dd19ad90c2cb62f465be6",
-          "cherry_pick": "52f0388248c93e535a921989c55179a522698ef8",
+          "cherry_pick": "a1979625e85da596837404bfdd4f4ccc4eb9c447",
           "patch_id": "914bcb8f98dac4f8cd382080530d4172a01695f9",
           "original_patch_id": "914bcb8f98dac4f8cd382080530d4172a01695f9",
           "metadata_sha256": "1f17ed9d95a0a04295665758ca0b81bffaafa7d97c5f1dc51bcc52184c6ff290",
@@ -397,9 +412,27 @@
           "patch_equivalence": "exact"
         },
         {
+          "original": "cac9b1cc1d14eb6277202e9b35f312a2a5428d96",
+          "cherry_pick": "bffa385e1b2b4baddd863bd66ba848f30c5793ae",
+          "patch_id": "d0e99fa5528901687465cba64658eae29cd92ded",
+          "original_patch_id": "d0e99fa5528901687465cba64658eae29cd92ded",
+          "metadata_sha256": "dc475a18499bc8f687133ee959d116bcc4b9663545e17fc827a16b9020610d33",
+          "metadata_preserved": true,
+          "patch_equivalence": "exact"
+        },
+        {
+          "original": "ed74aa0ec8c081ba45b3af00bbf72e752afcd4c0",
+          "cherry_pick": "350520485a0138aeb1bfcd6ac2e285b7f5a7e132",
+          "patch_id": "54ba07a81e74b922cc592a6f01110c1828224602",
+          "original_patch_id": "54ba07a81e74b922cc592a6f01110c1828224602",
+          "metadata_sha256": "2a2b39c75320eecd3456047792ca7faa57f3dc5ffdc43ffc3817d7f54e1f779b",
+          "metadata_preserved": true,
+          "patch_equivalence": "exact"
+        },
+        {
           "original": "8eedb38da3d5a7ab6c06356210c93301ed55d733",
-          "cherry_pick": "520e21b9db6bb0ee39f4a13381fefe922893ff1e",
-          "patch_id": "73aeba4f90ff8265e72d46687eb5a858ca7ec604",
+          "cherry_pick": "fe791505c91041b8217d25205f3c3dda0b08927d",
+          "patch_id": "706c6be958e7b43726f2773439362edc13b5ae51",
           "original_patch_id": "ae9544bbb42bfe9a526a81a422b19881f3ba01e7",
           "metadata_sha256": "b5dece6017d1b3a86f7e2506a1ef22a2e271a0230823fb979836d0208c6d815d",
           "metadata_preserved": true,
@@ -408,19 +441,37 @@
           "resolution": {
             "branch": "custom-dev",
             "original": "8eedb38da3d5a7ab6c06356210c93301ed55d733",
-            "upstream_sha": "039d829d20c7bfb963dd73113afa9f2d1f080a70",
+            "upstream_sha": "725409714cdf5fbe60a987b0691e1a801a99973c",
             "files": [
               {
                 "path": "box.go",
                 "resolved_path": ".github/custom-sync/compatibility/box.go",
-                "blob_sha": "96637873d3483fb3f0df30546093b09aca31e9ad"
+                "blob_sha": "9ded40fd58a7ef946687e2eb116bdba43e3240b7"
               }
             ]
           }
         },
         {
+          "original": "5585ead2a46bd5f0fceefeb4591e5839b25c77bc",
+          "cherry_pick": "82839ea1346e5022969759c8e8df1c476e52d4ac",
+          "patch_id": "509f27dd260ac73f01d52def4cc6db8adcb22d61",
+          "original_patch_id": "509f27dd260ac73f01d52def4cc6db8adcb22d61",
+          "metadata_sha256": "49bbad61a92fd0924c2d80be01996fdec6e7e7c78a3c45d32071cdf77d61b334",
+          "metadata_preserved": true,
+          "patch_equivalence": "exact"
+        },
+        {
+          "original": "b7cb2ccf4b1c0f177376da37794ec23bdcb2c6da",
+          "cherry_pick": "4cbafa53c23922d59e21745918ef8cca876e6de6",
+          "patch_id": "77970f57ee3bec117dbef014d5d27297d00a856d",
+          "original_patch_id": "77970f57ee3bec117dbef014d5d27297d00a856d",
+          "metadata_sha256": "13c6e3ef390265c11d155fddb2a18ebef2939aa8b8e18c104d3769711bf53703",
+          "metadata_preserved": true,
+          "patch_equivalence": "exact"
+        },
+        {
           "original": "61a73e57fa2ab7407b5352b65c6843778c8b78d4",
-          "cherry_pick": "4faac254b2b5570d9765f62c9f9ae07787ca08ce",
+          "cherry_pick": "b19ed0973b462c57df630fe4434ba36c6b4a1df6",
           "patch_id": "92009d933bc42f4e4051f9c858f3ed0deeac1d74",
           "original_patch_id": "92009d933bc42f4e4051f9c858f3ed0deeac1d74",
           "metadata_sha256": "a1a5b854a7bcf5de074f5a94a079e38a2251e3780bf98406ed5af8d4f75c4ceb",
@@ -429,7 +480,7 @@
         },
         {
           "original": "db2b6633159d9ee2b5753174162e22c22296a95b",
-          "cherry_pick": "d3a28eecc73bee2a3f5988a163d4df8d04fb317e",
+          "cherry_pick": "b6c041273d35844db0800f80f951db124e0f3039",
           "patch_id": "58393b51417d31e199a5221edb680893c8a3cff2",
           "original_patch_id": "58393b51417d31e199a5221edb680893c8a3cff2",
           "metadata_sha256": "3b4c2914917fec715a95ed5f5e1b0aa6d4c90e653f5a4aa626d740efd31c237e",
@@ -438,7 +489,7 @@
         },
         {
           "original": "74b80933b00712b40b2266985f3af8efbdf1ba6d",
-          "cherry_pick": "1e9f6e1d9875fbcf7cb0d69884b1d4aafbaba5e2",
+          "cherry_pick": "e02ee3f682325e1248e489523e3e255363742946",
           "patch_id": "59bbdb529869901985e580a7f25d5750c31ca93f",
           "original_patch_id": "59bbdb529869901985e580a7f25d5750c31ca93f",
           "metadata_sha256": "687968fb178210ee0ce1843dbd60534998a8cdbd2161743d5def44b54d3b74da",
@@ -447,7 +498,7 @@
         },
         {
           "original": "03084bb02bc2fc2e628c4d047a482f1a127ac49d",
-          "cherry_pick": "fce938db432327fa4e1a35d9d09f1eb976a3ebb4",
+          "cherry_pick": "b9bc7eed602cb46bedaaf38b5c0c039aead3627e",
           "patch_id": "2941ccd73f259e11f4c74cfe481325764c4c0dbc",
           "original_patch_id": "2941ccd73f259e11f4c74cfe481325764c4c0dbc",
           "metadata_sha256": "bea42ce00f906dcffbd19d895fc8a3d211b0b60911eecc6417be4d17e1fade80",
@@ -456,7 +507,7 @@
         },
         {
           "original": "2d09e27c9d3960211d31f0f2d39f8450912e06e9",
-          "cherry_pick": "7f9065e0c1f977accee8007f7892af48a6caa49b",
+          "cherry_pick": "f15b4a5911ccbbeb50e9b171c0cfd3f910a8ebb1",
           "patch_id": "9dbe95d6cb3b4fdea8e2c78ba95d6dcf55d0aa20",
           "original_patch_id": "9dbe95d6cb3b4fdea8e2c78ba95d6dcf55d0aa20",
           "metadata_sha256": "dacb51ebc4fc475533407d81ed4deeb2c6a7e8534f5aa83ecd16aedde70bae01",
@@ -465,7 +516,7 @@
         },
         {
           "original": "70d54d9bfa367055cb1713c9cadc9ead3df9a565",
-          "cherry_pick": "983d38c7a3c4c0f54228d94aadae1583418baf44",
+          "cherry_pick": "4949b129d92d64854a7b879070c63eede359c314",
           "patch_id": "97117468530075f2396ce7c9c343d013dd8d6dae",
           "original_patch_id": "97117468530075f2396ce7c9c343d013dd8d6dae",
           "metadata_sha256": "27703688efc2c7cc90a5aec6d4bcb68409696639d8297cef083ff2c1a89043a6",
@@ -474,15 +525,24 @@
         },
         {
           "original": "003f9aeb8896f8bf3be5ccb0ef34f2813860233d",
-          "cherry_pick": "8c31bc2c8ca521d50d6422f6f7b71d3e84ed4b03",
+          "cherry_pick": "cb0e6e992c743789b82af028a9700758a396d4f8",
           "patch_id": "81d3c11377892e66c38a09f968c6847b97acffd0",
           "original_patch_id": "81d3c11377892e66c38a09f968c6847b97acffd0",
           "metadata_sha256": "10b3ec786f2ec3d442fb06db0ad5ed16503695e2f4b0c3e76a182e3d92cb5a69",
           "metadata_preserved": true,
           "patch_equivalence": "exact"
+        },
+        {
+          "original": "e695df6ee55d021e700282fcb71a6a7e3292f898",
+          "cherry_pick": "94ec8856396d42672f9360c29b45a1eef8bb04a0",
+          "patch_id": "cdf00dff18c288a08a5e3f4bf90231f1e5cb1844",
+          "original_patch_id": "cdf00dff18c288a08a5e3f4bf90231f1e5cb1844",
+          "metadata_sha256": "f04446e02fff884f2aab35e369c4dd7aea7462a843ec7cd9a98b95aafdbb8bf2",
+          "metadata_preserved": true,
+          "patch_equivalence": "exact"
         }
       ],
-      "backup_branch": "backup/sync-weekly-20261123-reviewed-all/custom-dev"
+      "backup_branch": "backup/sync-weekly-20261130-reviewed-all/custom-dev"
     }
   }
 }
