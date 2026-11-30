@@ -176,6 +176,7 @@
     "custom-dev": {
       "upstream_branch": "testing",
       "replay_commits": [
+        "4a0c2e6e36d288629cfd8dbc2a6ab2e1fe799e4d",
         "bdfede69ea4cba6f654dd19ad90c2cb62f465be6",
         "8eedb38da3d5a7ab6c06356210c93301ed55d733",
         "61a73e57fa2ab7407b5352b65c6843778c8b78d4",
@@ -190,12 +191,12 @@
         {
           "branch": "custom-dev",
           "original": "8eedb38da3d5a7ab6c06356210c93301ed55d733",
-          "upstream_sha": "039d829d20c7bfb963dd73113afa9f2d1f080a70",
+          "upstream_sha": "725409714cdf5fbe60a987b0691e1a801a99973c",
           "files": [
             {
               "path": "box.go",
               "resolved_path": ".github/custom-sync/compatibility/box.go",
-              "blob_sha": "96637873d3483fb3f0df30546093b09aca31e9ad"
+              "blob_sha": "9ded40fd58a7ef946687e2eb116bdba43e3240b7"
             }
           ]
         }
