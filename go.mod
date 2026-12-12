@@ -43,6 +43,7 @@ require (
 	github.com/sagernet/sing v0.9.7-0.20261228055619-d56611d3a94d
 	github.com/sagernet/sing-anytls v0.0.0-20261130041010-3d7db6ab4eb1
 	github.com/sagernet/sing-cloudflared v0.1.4-0.20261215151234-52a3a5dde868
+	github.com/sagernet/sing-ikev2 v0.0.0-20261228060406-4b5d003e80a8
 	github.com/sagernet/sing-mux v0.3.10-0.20261223024355-29cb9368ad34
 	github.com/sagernet/sing-openconnect v0.1.1-0.20261228060237-5457b804831f
 	github.com/sagernet/sing-openvpn v0.1.1-0.20261228060224-8a2dcd8c262c
@@ -80,6 +81,7 @@ require (
 )
 
 require (
+	filippo.io/bigmod v0.1.0 // indirect
 	filippo.io/edwards25519 v1.2.0 // indirect
 	filippo.io/hpke v0.4.0 // indirect
 	github.com/RyuaNerin/go-krypto v1.3.0 // indirect
