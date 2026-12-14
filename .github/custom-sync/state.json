@@ -312,29 +312,42 @@
     "testing": {
       "branch": "testing",
       "skip": false,
-      "upstream_sha": "fcb5e9cd7eff1c0db45843c2e446783df2f7683e",
+      "upstream_sha": "d1abdf6e6d0561fc3d7f78062ae9ed26a06d3a1b",
       "replay_commits": [
         "98a5602deeefd47125c056a0c616e547a7ea697a",
         "be4fdc3e20120d6021b85835eb420dfc350f50a6",
         "03084bb02bc2fc2e628c4d047a482f1a127ac49d"
       ],
-      "previous_head": "99a79d0a6c3022b9473166342137b78efc4083d9",
-      "source_sha": "b45775b35f6a7ec0a84b9f35fd2713710020c8c8",
-      "source_tree": "64b6b99e4cc17815db5b663acf18dae1e76d9b0d",
-      "source_fingerprint": "dbb4875cb3c98297659abbd4cf5927ae5df1592805352dbe5f364ada5ec42978",
+      "previous_head": "b45775b35f6a7ec0a84b9f35fd2713710020c8c8",
+      "source_sha": "ff477f620c8b15f220b2ba892734ecd13375ef0d",
+      "source_tree": "1abe3d52b117dbc7440c141f2cf3273544bef116",
+      "source_fingerprint": "f5e42229c9d98425d06650bc24d989de4bda218f25e3b5953ab7899029785d13",
       "mapping": [
         {
           "original": "98a5602deeefd47125c056a0c616e547a7ea697a",
-          "cherry_pick": "9e3300fc537ccdd41762e4ff7866b5a135c143af",
-          "patch_id": "72172a638405a878f1e012e0296bc6af46052c72",
+          "cherry_pick": "f557243bfc9ce258a48601b49b667bf87b8d0761",
+          "patch_id": "8c93725639b894cf472ecee9962edbb8e51bbdd3",
           "original_patch_id": "72172a638405a878f1e012e0296bc6af46052c72",
           "metadata_sha256": "a2a238f3b683d08381f53dfb62c905c1d93b8d69dc17b0935a83f19ddb8b63f7",
           "metadata_preserved": true,
-          "patch_equivalence": "exact"
+          "patch_equivalence": "reviewed-resolution",
+          "unaffected_patch_id": "669e4b1cefd6f93ff4c51a78d7b128fc60846cff",
+          "resolution": {
+            "branch": "testing",
+            "original": "98a5602deeefd47125c056a0c616e547a7ea697a",
+            "upstream_sha": "d1abdf6e6d0561fc3d7f78062ae9ed26a06d3a1b",
+            "files": [
+              {
+                "path": ".github/workflows/build.yml",
+                "resolved_path": ".github/custom-sync/compatibility/build-testing.yml",
+                "blob_sha": "5733e8e5cdd7f606b588c03d76af8088aad664cd"
+              }
+            ]
+          }
         },
         {
           "original": "be4fdc3e20120d6021b85835eb420dfc350f50a6",
-          "cherry_pick": "3f785f106735b54b97ae2c5f7844ae5764888e5b",
+          "cherry_pick": "c5b97fb613c00095225c5bec28c2c208f9c40136",
           "patch_id": "b192c37ed8c204380c77c094d9470a61c6e93b3c",
           "original_patch_id": "b192c37ed8c204380c77c094d9470a61c6e93b3c",
           "metadata_sha256": "7c77f45a4d3c38dbe1c18264d12f23625acc2134bf78138a333b6c2bab75a88e",
@@ -343,7 +356,7 @@
         },
         {
           "original": "03084bb02bc2fc2e628c4d047a482f1a127ac49d",
-          "cherry_pick": "b45775b35f6a7ec0a84b9f35fd2713710020c8c8",
+          "cherry_pick": "ff477f620c8b15f220b2ba892734ecd13375ef0d",
           "patch_id": "2941ccd73f259e11f4c74cfe481325764c4c0dbc",
           "original_patch_id": "2941ccd73f259e11f4c74cfe481325764c4c0dbc",
           "metadata_sha256": "bea42ce00f906dcffbd19d895fc8a3d211b0b60911eecc6417be4d17e1fade80",
@@ -351,7 +364,7 @@
           "patch_equivalence": "exact"
         }
       ],
-      "backup_branch": "backup/sync-weekly-20261207-core-alpha17/testing"
+      "backup_branch": "backup/sync-weekly-20261214-core-testing-replay/testing"
     },
     "unstable": {
       "upstream_sha": "5b29fd3be47f204a331e3baa6bbac202bb4126ea",
