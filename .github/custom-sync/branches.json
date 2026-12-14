@@ -196,7 +196,9 @@
         "3f67bed9325c5fe9cea716b0fa77206a595f7bf6",
         "cac9b1cc1d14eb6277202e9b35f312a2a5428d96",
         "ed74aa0ec8c081ba45b3af00bbf72e752afcd4c0",
+        "2a5df6fe66c441f5437be01065d9b7dca17b16c3",
         "8eedb38da3d5a7ab6c06356210c93301ed55d733",
+        "a869b8f23dd8172b2a3ffee605bc6fa67a3771e8",
         "5585ead2a46bd5f0fceefeb4591e5839b25c77bc",
         "b7cb2ccf4b1c0f177376da37794ec23bdcb2c6da",
         "61a73e57fa2ab7407b5352b65c6843778c8b78d4",
@@ -220,7 +222,8 @@
               "resolved_path": ".github/custom-sync/compatibility/box.go",
               "blob_sha": "fdbb4e275572c0b7079e71c8ab0bdb7dbda2a70f"
             }
-          ]
+          ],
+          "keep_original_doc_paths": true
         },
         {
           "branch": "custom-dev",

@@ -154,8 +154,19 @@ def replay_commit(original, work, branch, upstream, policy):
                 raise RuntimeError('Missing regular-file resolution fixture')
             if git('hash-object', str(fixture)) != item['blob_sha']:
                 raise RuntimeError('Resolution fixture blob differs from reviewed policy')
+    pick_config = ['-c', 'rerere.enabled=false']
+    if resolution and resolution.get('keep_original_doc_paths', False):
+        if (type(resolution['keep_original_doc_paths']) is not bool
+                or branch != 'custom-dev'
+                or original != '8eedb38da3d5a7ab6c06356210c93301ed55d733'
+                or git('rev-parse', 'HEAD:mkdocs.yml', cwd=work) != 'b8472bc50ac75711e9935bd29cf531a37f3b98e1'):
+            raise RuntimeError('Original docs replay context differs from the reviewed migration')
+        # Disable only the automatic path relocation on this original commit.
+        # Legacy paths participate in the unchanged binary-inclusive patch
+        # check; the next independently audited commit migrates those files.
+        pick_config += ['-c', 'merge.directoryRenames=false']
     try:
-        git('-c', 'rerere.enabled=false', 'cherry-pick', '--cleanup=verbatim', original, cwd=work)
+        git(*pick_config, 'cherry-pick', '--cleanup=verbatim', original, cwd=work)
     except subprocess.CalledProcessError as error:
         if error.output:
             print(error.output.decode(errors='replace'))
