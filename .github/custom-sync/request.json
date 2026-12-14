@@ -1,12 +1,12 @@
 {
   "schema": 2,
-  "request_id": "weekly-20261214-core-testing-replay",
+  "request_id": "weekly-20261214-core-custom-beta1",
   "targets": [
     {
-      "branch": "testing",
-      "expected_head": "b45775b35f6a7ec0a84b9f35fd2713710020c8c8",
+      "branch": "custom-dev",
+      "expected_head": "788be73a62e05c3f301d16c6c04137511ebba4df",
       "upstream_sha": "d1abdf6e6d0561fc3d7f78062ae9ed26a06d3a1b",
-      "expected_tree": "1abe3d52b117dbc7440c141f2cf3273544bef116"
+      "expected_tree": "f15010cdde362fec22cbb2ca2edf07754c3b9c93"
     }
   ]
 }
