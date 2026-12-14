@@ -1,0 +1,244 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/0a4b92i8jmkt_.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+a:"ClientSegmentRoot"
+b:I[92825,["$2"],"$a"]
+c:"/_next/static/chunks/05kaudz7aw0m8.js"
+d:"/_next/static/chunks/26l326l76kqf9.js"
+e:"/_next/static/chunks/3ry2jnp0gt3cy.js"
+f:"/_next/static/chunks/0wn7m2yuwil5b.js"
+10:"/_next/static/chunks/169y75x-ucclx.js"
+11:I[11951,["$c","$d","$e","$f","$10"],"default"]
+15:I[97367,["$2"],"OutletBoundary"]
+16:"$Sreact.suspense"
+18:"ViewportBoundary"
+19:I[97367,["$2"],"$18"]
+1b:"MetadataBoundary"
+1c:I[97367,["$2"],"$1b"]
+1e:I[68027,[],"default",1]
+:HL["/_next/static/chunks/2kio3uzn7rvh5.css","style"]
+5:X
+13:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$L14",[["$","script","script-0",{"src":"/_next/static/chunks/3_vh8g633fn2k.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/1en27y5a60uvu.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/0cp-n50mj8fc-.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/_next/static/chunks/3m_q6bu_-ljig.js","async":true,"nonce":"$undefined"}]],["$","$L15",null,{"children":["$","$16",null,{"name":"Next.MetadataOutlet","children":"$@17"}]}]]}],"p":false,"v":null}}]]
+9:[["children",{"s":{"n":"slug","t":"oc","k":"installation/package-manager","s":[]},"h":512,"d":{"r":["$","$1","c",{"children":[[["$","script","script-0",{"src":"/_next/static/chunks/05kaudz7aw0m8.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/26l326l76kqf9.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/3ry2jnp0gt3cy.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/_next/static/chunks/0wn7m2yuwil5b.js","async":true,"nonce":"$undefined"}],["$","script","script-4",{"src":"/_next/static/chunks/169y75x-ucclx.js","async":true,"nonce":"$undefined"}]],["$","$Lb",null,{"Component":"$11","slots":{"children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]},"serverProvidedParams":{"params":{"lang":"kn","slug":["installation","package-manager"]},"promises":["$@12"]}}]]}],"p":false,"v":null},"c":"$Q13"}]]
+8:[["children",{"s":"docs","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$5"},"c":"$Q9"}]]
+6:[["children",{"s":{"n":"lang","t":"d","k":"kn","s":["api","llms-full.txt","llms.txt"]},"h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2kio3uzn7rvh5.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],"$L7"]}],"p":false,"v":null},"c":"$Q8"}]]
+0:{"P":null,"c":["","kn","docs","installation","package-manager",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$5"},"c":"$Q6"},"h":{"r":["$","$1","h",{"children":[null,["$","$L19",null,{"children":"$L1a"}],["$","$L1c",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$16",null,{"name":"Next.Metadata","children":"$L1d"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$1e",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"E8mZqbem-TQUzHwZQ08do"}
+5:C
+12:"$9:0:1:d:r:props:children:1:props:serverProvidedParams:params"
+7:["$","html",null,{"lang":"kn","dir":"ltr","suppressHydrationWarning":true,"children":["$","body",null,{"className":"flex flex-col min-h-screen","children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]}]}]
+1f:"/_next/static/chunks/3_vh8g633fn2k.js"
+20:"/_next/static/chunks/1en27y5a60uvu.js"
+21:"/_next/static/chunks/0cp-n50mj8fc-.js"
+22:"/_next/static/chunks/3m_q6bu_-ljig.js"
+23:I[48396,["$c","$d","$e","$f","$10","$1f","$20","$21","$22"],"Article"]
+24:T4ac0,<h2 id="repository-installation">ರೆಪೊಸಿಟರಿಯಿಂದ ಇನ್‌ಸ್ಟಾಲೇಶನ್</h2>
+<p>ನಿಮ್ಮ ಪ್ಯಾಕೇಜ್ ಮ್ಯಾನೇಜರ್ ಮೂಲಕ ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಪಡೆಯಲು ಅಧಿಕೃತ APT ಅಥವಾ DNF ರೆಪೊಸಿಟರಿ ಬಳಸಿ.
+ಕೆಳಗಿನ ಆಜ್ಞೆಗಳು ಸ್ಥಿರ ಬಿಡುಗಡೆಯನ್ನು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡುತ್ತವೆ. ಬೇರೆ ಶಾಖೆಯ ಬಿಡುಗಡೆಗಳನ್ನು ಪಡೆಯಲು ಕೊನೆಯ ಇನ್‌ಸ್ಟಾಲೇಶನ್ ಆಜ್ಞೆಯಲ್ಲಿ <code>sing-box</code> ಬದಲಿಗೆ ಆ ಶಾಖೆಯ ಪ್ಯಾಕೇಜ್ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.</p>
+<table>
+<thead>
+<tr><th>ಪ್ಯಾಕೇಜ್</th><th>ಬಿಡುಗಡೆಗಳು</th></tr>
+</thead>
+<tbody>
+<tr><td><code>sing-box</code></td><td><code>stable</code> ಶಾಖೆಯ ಸ್ಥಿರ ಬಿಡುಗಡೆಗಳು</td></tr>
+<tr><td><code>sing-box-testing</code></td><td>ಆಲ್ಫಾ, ಬೀಟಾ ಮತ್ತು ರಿಲೀಸ್ ಕ್ಯಾಂಡಿಡೇಟ್‌ಗಳು ಸೇರಿದಂತೆ <code>testing</code> ಶಾಖೆಯ ಅಭಿವೃದ್ಧಿ ಹಂತದ ಬಿಡುಗಡೆಗಳು</td></tr>
+<tr><td><code>sing-box-beta</code></td><td><code>stable</code> ಶಾಖೆಯ ಪೂರ್ವ ಬಿಡುಗಡೆಗಳು</td></tr>
+<tr><td><code>sing-box-oldstable</code></td><td>ಹಿಂದಿನ ಸ್ಥಿರ ಶಾಖೆಯ (<code>oldstable</code>) ಬಿಡುಗಡೆಗಳು, ಲಭ್ಯವಿದ್ದಾಗ</td></tr>
+</tbody>
+</table>
+<section>
+<section data-tab="Debian / APT">
+<p>ನಿಮ್ಮ ಸಿಸ್ಟಮ್‌ನಲ್ಲಿ <code>systemd-sysusers</code> ಇಲ್ಲದಿದ್ದರೆ sing-box 1.14 ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡುವ ಮೊದಲು <code>systemd-standalone-sysusers</code> ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ.</p>
+<pre><code class="language-bash">sudo apt-get update &amp;&amp;
+sudo apt-get install ca-certificates curl &amp;&amp;
+sudo install -d -m 0755 /etc/apt/keyrings &amp;&amp;
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &amp;&amp;
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &amp;&amp;
+sudo tee /etc/apt/sources.list.d/sagernet.sources &gt;/dev/null &lt;&lt;'EOF_APT' &amp;&amp;
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &amp;&amp;
+sudo apt-get install sing-box
+</code></pre>
+</section>
+<section data-tab="Red Hat / DNF 5">
+<pre><code class="language-bash">sudo dnf install dnf5-plugins &amp;&amp;
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &amp;&amp;
+sudo dnf install sing-box
+</code></pre>
+</section>
+<section data-tab="Red Hat / DNF 4">
+<pre><code class="language-bash">sudo dnf install dnf-plugins-core &amp;&amp;
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &amp;&amp;
+sudo dnf install sing-box
+</code></pre>
+</section>
+</section>
+<aside data-type="info" data-title="">
+<p>ಒಮ್ಮೆಗೆ ಒಂದೇ ಪ್ಯಾಕೇಜ್ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ. <code>sing-box-beta</code> ಪ್ಯಾಕೇಜ್‌ನಿಂದ ಅಭಿವೃದ್ಧಿ ಶಾಖೆಗೆ ಬದಲಾಯಿಸಲು ಮೊದಲು <code>/etc/sing-box/</code> ಡೈರೆಕ್ಟರಿಯ ಬ್ಯಾಕಪ್ ತೆಗೆದುಕೊಳ್ಳಿ. ನಂತರ ನಿಮ್ಮ ಸಿಸ್ಟಮ್‌ಗೆ ಸೂಕ್ತವಾದ ಆಜ್ಞೆಯನ್ನು ಚಲಾಯಿಸಿ.</p>
+<ul>
+<li>APT — <code>sudo apt-get update &amp;&amp; sudo apt-get remove sing-box-beta &amp;&amp; sudo apt-get install sing-box-testing</code></li>
+<li>DNF — <code>sudo dnf swap sing-box-beta sing-box-testing</code></li>
+</ul>
+<p>APT ಬಳಸುವಾಗ <code>purge</code> ಬಳಸಬೇಡಿ. ಆಯ್ಕೆ ಕೇಳಿದರೆ ಈಗಿರುವ ಕಾನ್ಫಿಗರೇಶನ್ ಫೈಲ್ ಅನ್ನು ಉಳಿಸಿಕೊಳ್ಳಿ.
+ಶಾಖೆ ಬದಲಾಯಿಸಿದ ನಂತರ <code>/etc/sing-box/config.json</code> ಫೈಲ್ ಪರಿಶೀಲಿಸಿ. ಸೇವೆ ಈಗಾಗಲೇ ಚಾಲನೆಯಲ್ಲಿದ್ದರೆ <code>sudo systemctl restart sing-box</code> ಆಜ್ಞೆಯ ಮೂಲಕ ಅದನ್ನು ಮರುಪ್ರಾರಂಭಿಸಿ.</p>
+</aside>
+<h2 id="manual-installation">ಹಸ್ತಚಾಲಿತ ಇನ್‌ಸ್ಟಾಲೇಶನ್</h2>
+<p><a href="https://sing-box.app/install.sh">ಇನ್‌ಸ್ಟಾಲೇಶನ್ ಸ್ಕ್ರಿಪ್ಟ್</a> ಯಾವುದೇ ರೆಪೊಸಿಟರಿ ಸೇರಿಸದೆ <a href="https://github.com/SagerNet/sing-box/releases">GitHub Releases</a> ನಿಂದ ಪ್ಯಾಕೇಜ್ ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡುತ್ತದೆ.
+ಇದು Debian ಮತ್ತು RPM ಆಧಾರಿತ ವಿತರಣೆಗಳು, Arch Linux, Alpine Linux ಹಾಗೂ OpenWrt (<code>opkg</code> ಅಥವಾ <code>apk</code>) ಅನ್ನು ಬೆಂಬಲಿಸುತ್ತದೆ.
+<code>sudo</code> ಲಭ್ಯವಿಲ್ಲದಿದ್ದರೆ ಸ್ಕ್ರಿಪ್ಟ್ ಅನ್ನು root ಬಳಕೆದಾರರಾಗಿ ಚಲಾಯಿಸಿ.</p>
+<p>ಇತ್ತೀಚಿನ ಸ್ಥಿರ ಬಿಡುಗಡೆಯನ್ನು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು ಈ ಕೆಳಗಿನ ಆಜ್ಞೆಯನ್ನು ಚಲಾಯಿಸಿ.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh
+</code></pre>
+<p><code>--beta</code> ಆಯ್ಕೆಯು GitHub ಬಿಡುಗಡೆಗಳ ಪಟ್ಟಿಯಲ್ಲಿರುವ ಮೊದಲ ನಮೂದನ್ನು ಆಯ್ಕೆಮಾಡುತ್ತದೆ. ಇದು ಯಾವುದೇ ಶಾಖೆಯ ಸ್ಥಿರ ಬಿಡುಗಡೆ ಅಥವಾ ಪೂರ್ವ ಬಿಡುಗಡೆಯಾಗಿರಬಹುದು.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+</code></pre>
+<p>ನಿರ್ದಿಷ್ಟ ಬಿಡುಗಡೆಯನ್ನು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು ಆವೃತ್ತಿ ಸಂಖ್ಯೆಯ ಆರಂಭದಲ್ಲಿರುವ <code>v</code> ಬಿಟ್ಟು ಉಳಿದ ಭಾಗವನ್ನು ನಮೂದಿಸಿ. <code>1.14.9</code> ಬದಲಿಗೆ ನಿಮಗೆ ಬೇಕಾದ ಆವೃತ್ತಿ ಸಂಖ್ಯೆಯನ್ನು ಬಳಸಿ.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+</code></pre>
+<h2 id="managed-installation">ನಿರ್ವಹಿಸಿದ ಇನ್‌ಸ್ಟಾಲೇಶನ್</h2>
+<section>
+<section data-tab="Linux">
+<table>
+<thead>
+<tr><th>ಪ್ಯಾಕೇಜ್ ಮ್ಯಾನೇಜರ್</th><th>ಪ್ಲಾಟ್‌ಫಾರ್ಮ್</th><th>ಆಜ್ಞೆ</th><th>ಆವೃತ್ತಿ</th></tr>
+</thead>
+<tbody>
+<tr><td>pacman</td><td>Arch Linux</td><td><code>sudo pacman -S sing-box</code></td><td><a href="https://archlinux.org/packages/extra/x86_64/sing-box/"><img src="https://repology.org/badge/version-for-repo/arch/sing-box.svg" alt="Arch Linux" /></a></td></tr>
+<tr><td>Nix</td><td>NixOS</td><td><code>nix-env -iA nixos.sing-box</code></td><td><a href="https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix"><img src="https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg" alt="nixpkgs" /></a></td></tr>
+<tr><td>Homebrew</td><td>Linux</td><td><code>brew install sing-box</code></td><td><a href="https://formulae.brew.sh/formula/sing-box"><img src="https://repology.org/badge/version-for-repo/homebrew/sing-box.svg" alt="Homebrew" /></a></td></tr>
+<tr><td>apk</td><td>Alpine Linux</td><td><code>apk add sing-box</code></td><td><a href="https://pkgs.alpinelinux.org/packages?name=sing-box"><img src="https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg" alt="Alpine Linux" /></a></td></tr>
+<tr><td>oma</td><td>AOSC OS</td><td><code>oma install sing-box</code></td><td><a href="https://packages.aosc.io/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/aosc/sing-box.svg" alt="AOSC OS" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="macOS">
+<table>
+<thead>
+<tr><th>ಪ್ಯಾಕೇಜ್ ಮ್ಯಾನೇಜರ್</th><th>ಆಜ್ಞೆ</th><th>ಆವೃತ್ತಿ</th></tr>
+</thead>
+<tbody>
+<tr><td>Homebrew</td><td><code>brew install sing-box</code></td><td><a href="https://formulae.brew.sh/formula/sing-box"><img src="https://repology.org/badge/version-for-repo/homebrew/sing-box.svg" alt="Homebrew" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="Windows">
+<table>
+<thead>
+<tr><th>ಪ್ಯಾಕೇಜ್ ಮ್ಯಾನೇಜರ್</th><th>ಆಜ್ಞೆ</th><th>ಆವೃತ್ತಿ</th></tr>
+</thead>
+<tbody>
+<tr><td>Scoop</td><td><code>scoop install sing-box</code></td><td><a href="https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json"><img src="https://repology.org/badge/version-for-repo/scoop/sing-box.svg" alt="Scoop" /></a></td></tr>
+<tr><td>WinGet</td><td><code>winget install --id SagerNet.sing-box --exact</code></td><td><a href="https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box"><img src="https://img.shields.io/winget/v/SagerNet.sing-box.svg" alt="WinGet" /></a></td></tr>
+<tr><td>Chocolatey</td><td><code>choco install sing-box</code></td><td><a href="https://community.chocolatey.org/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg" alt="Chocolatey" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="Android">
+<table>
+<thead>
+<tr><th>ಪ್ಯಾಕೇಜ್ ಮ್ಯಾನೇಜರ್</th><th>ಆಜ್ಞೆ</th><th>ಆವೃತ್ತಿ</th></tr>
+</thead>
+<tbody>
+<tr><td>Termux</td><td><code>pkg install sing-box</code></td><td><a href="https://github.com/termux/termux-packages/tree/master/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/termux/sing-box.svg" alt="Termux" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="FreeBSD">
+<table>
+<thead>
+<tr><th>ಪ್ಯಾಕೇಜ್ ಮ್ಯಾನೇಜರ್</th><th>ಆಜ್ಞೆ</th><th>ಆವೃತ್ತಿ</th></tr>
+</thead>
+<tbody>
+<tr><td>pkg</td><td><code>pkg install sing-box</code></td><td><a href="https://www.freshports.org/net/sing-box/"><img src="https://repology.org/badge/version-for-repo/freebsd/sing-box.svg" alt="FreeBSD" /></a></td></tr>
+</tbody>
+</table>
+</section>
+</section>
+<h2 id="problematic-sources">ಸಮಸ್ಯಾತ್ಮಕ ಮೂಲಗಳು</h2>
+<p>ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿರುವ ಆವೃತ್ತಿ, Go ಟೂಲ್‌ಚೇನ್ ಮತ್ತು ಬಿಲ್ಡ್ ಟ್ಯಾಗ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲು <code>sing-box version</code> ಆಜ್ಞೆಯನ್ನು ಚಲಾಯಿಸಿ.
+ಪ್ಯಾಕೇಜಿಂಗ್‌ಗೆ ಸಂಬಂಧಿಸಿದ ಸಮಸ್ಯೆಗಳನ್ನು ಆಯಾ ಪ್ಯಾಕೇಜ್‌ನ ನಿರ್ವಹಣೆ ಮಾಡುವವರಿಗೆ ವರದಿ ಮಾಡಿ.</p>
+<table>
+<thead>
+<tr><th>ಮೂಲ</th><th>ಅಧಿಕೃತ ಬಿಡುಗಡೆಗಳಿಗೆ ಹೋಲಿಸಿದಾಗ ಇರುವ ವ್ಯತ್ಯಾಸಗಳು</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://pkgs.alpinelinux.org/packages?name=sing-box">Alpine Linux</a></td><td>NaiveProxy ಔಟ್‌ಬೌಂಡ್, CCM ಮತ್ತು OCM ಒಳಗೊಂಡಿಲ್ಲ.</td></tr>
+<tr><td><a href="https://github.com/termux/termux-packages/tree/master/packages/sing-box">Termux</a></td><td>ACME ಮತ್ತು Tailscale ನಂತಹ ವೈಶಿಷ್ಟ್ಯಗಳು ಲಭ್ಯವಿಲ್ಲ.</td></tr>
+<tr><td><a href="https://www.freshports.org/net/sing-box/">FreeBSD ports</a></td><td>ಡೀಫಾಲ್ಟ್ ಆಗಿ <code>with_quic</code> ಮತ್ತು <code>with_utls</code> ಮಾತ್ರ ಸಕ್ರಿಯವಾಗಿರುತ್ತವೆ.</td></tr>
+<tr><td><a href="https://community.chocolatey.org/packages/sing-box">Chocolatey</a></td><td>ಇತ್ತೀಚಿನ ಸ್ಥಿರ ಬಿಡುಗಡೆ ಲಭ್ಯವಾಗಲು ವಿಳಂಬವಾಗಬಹುದು.</td></tr>
+</tbody>
+</table>
+<p>ಪ್ಯಾಕೇಜ್ ನಿರ್ವಹಿಸುವವರು ಇತ್ತೀಚಿನ ಸ್ಥಿರ ಬಿಡುಗಡೆ, ಬೆಂಬಲಿತ Go ಆವೃತ್ತಿ, ಸೂಕ್ತವಾದ <code>release/DEFAULT_BUILD_TAGS*</code> ಫೈಲ್ ಮತ್ತು <code>release/LDFLAGS</code> ಬಳಸಬೇಕು.
+ಬಿಲ್ಡ್ ಟ್ಯಾಗ್‌ಗಳನ್ನು ಬದಲಾಯಿಸಿದರೆ ಕೆಲವು ವೈಶಿಷ್ಟ್ಯಗಳು ನಿಷ್ಕ್ರಿಯವಾಗಬಹುದು ಅಥವಾ ಕಾರ್ಯಕ್ಷಮತೆ ಕಡಿಮೆಯಾಗಬಹುದು. <a href="/kn/docs/installation/build-from-source/">ಮೂಲದಿಂದ ನಿರ್ಮಿಸಿ</a> ವಿಭಾಗ ನೋಡಿ.</p>
+<h2 id="service-management">ಸೇವಾ ನಿರ್ವಹಣೆ</h2>
+<p>ಅಧಿಕೃತ Linux ಪ್ಯಾಕೇಜ್‌ಗಳಲ್ಲಿ <code>/etc/sing-box/config.json</code> ಫೈಲ್‌ನಲ್ಲಿ ಮಾದರಿ ಕಾನ್ಫಿಗರೇಶನ್ ಇರುತ್ತದೆ.
+ಸೇವೆ ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು ಅದರ ಬದಲಿಗೆ ನಿಮ್ಮದೇ ಕಾನ್ಫಿಗರೇಶನ್ ಬಳಸಿ.</p>
+<section>
+<section data-tab="systemd">
+<p>ಡೀಫಾಲ್ಟ್ <a href="https://systemd.io/">systemd</a> ಸೇವೆಯು <code>/etc/sing-box/</code> ಡೈರೆಕ್ಟರಿಯಲ್ಲಿರುವ ಎಲ್ಲ <code>.json</code> ಫೈಲ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡುತ್ತದೆ.
+ಪ್ರತ್ಯೇಕ ಇನ್‌ಸ್ಟನ್ಸ್‌ಗಳನ್ನು ಚಲಾಯಿಸಲು ಟೆಂಪ್ಲೇಟ್ ಯೂನಿಟ್ ಬಳಸಿ. ಉದಾಹರಣೆಗೆ, <code>sing-box@home</code> ಯೂನಿಟ್ <code>/etc/sing-box/home.json</code> ಫೈಲ್ ಅನ್ನು ಮಾತ್ರ ಲೋಡ್ ಮಾಡುತ್ತದೆ.</p>
+<table>
+<thead>
+<tr><th>ಕಾರ್ಯ</th><th>ಆಜ್ಞೆ</th></tr>
+</thead>
+<tbody>
+<tr><td>ಕಾನ್ಫಿಗರೇಶನ್ ಪರಿಶೀಲಿಸಿ</td><td><code>sudo sing-box check -C /etc/sing-box</code></td></tr>
+<tr><td>ಬೂಟ್ ಆಗುವಾಗ ಸ್ವಯಂಚಾಲಿತ ಪ್ರಾರಂಭ ಸಕ್ರಿಯಗೊಳಿಸಿ</td><td><code>sudo systemctl enable sing-box</code></td></tr>
+<tr><td>ಬೂಟ್ ಆಗುವಾಗ ಸ್ವಯಂಚಾಲಿತ ಪ್ರಾರಂಭ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ</td><td><code>sudo systemctl disable sing-box</code></td></tr>
+<tr><td>ಪ್ರಾರಂಭಿಸಿ</td><td><code>sudo systemctl start sing-box</code></td></tr>
+<tr><td>ನಿಲ್ಲಿಸಿ</td><td><code>sudo systemctl stop sing-box</code></td></tr>
+<tr><td>ಮರುಲೋಡ್ ಮಾಡಿ</td><td><code>sudo systemctl reload sing-box</code></td></tr>
+<tr><td>ಮರುಪ್ರಾರಂಭಿಸಿ</td><td><code>sudo systemctl restart sing-box</code></td></tr>
+<tr><td>ಸ್ಥಿತಿ ನೋಡಿ</td><td><code>sudo systemctl status sing-box</code></td></tr>
+<tr><td>ಲಾಗ್‌ಗಳನ್ನು ನೋಡಿ</td><td><code>sudo journalctl -u sing-box --output cat -e</code></td></tr>
+<tr><td>ಹೊಸ ಲಾಗ್‌ಗಳು ಬಂದಂತೆ ನೋಡಿ</td><td><code>sudo journalctl -u sing-box --output cat -f</code></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="OpenRC">
+<p>Alpine Linux ನಲ್ಲಿ <a href="https://github.com/OpenRC/openrc">OpenRC</a> ಡೀಫಾಲ್ಟ್ ಆಗಿ <code>/etc/sing-box/</code> ಡೈರೆಕ್ಟರಿಯಿಂದ ಕಾನ್ಫಿಗರೇಶನ್ ಲೋಡ್ ಮಾಡುತ್ತದೆ.
+ಬೇರೆ ಫೈಲ್ ಅಥವಾ ಡೈರೆಕ್ಟರಿ ಬಳಸಲು <code>/etc/conf.d/sing-box</code> ಫೈಲ್‌ನಲ್ಲಿ <code>SINGBOX_CONFIG</code> ಮೌಲ್ಯವಾಗಿ ಅದರ ಪಾಥ್ ಹೊಂದಿಸಿ.</p>
+<table>
+<thead>
+<tr><th>ಕಾರ್ಯ</th><th>ಆಜ್ಞೆ</th></tr>
+</thead>
+<tbody>
+<tr><td>ಕಾನ್ಫಿಗರೇಶನ್ ಪರಿಶೀಲಿಸಿ</td><td><code>rc-service sing-box checkconfig</code></td></tr>
+<tr><td>ಬೂಟ್ ಆಗುವಾಗ ಸ್ವಯಂಚಾಲಿತ ಪ್ರಾರಂಭ ಸಕ್ರಿಯಗೊಳಿಸಿ</td><td><code>rc-update add sing-box default</code></td></tr>
+<tr><td>ಬೂಟ್ ಆಗುವಾಗ ಸ್ವಯಂಚಾಲಿತ ಪ್ರಾರಂಭ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ</td><td><code>rc-update del sing-box default</code></td></tr>
+<tr><td>ಪ್ರಾರಂಭಿಸಿ</td><td><code>rc-service sing-box start</code></td></tr>
+<tr><td>ನಿಲ್ಲಿಸಿ</td><td><code>rc-service sing-box stop</code></td></tr>
+<tr><td>ಮರುಲೋಡ್ ಮಾಡಿ</td><td><code>rc-service sing-box reload</code></td></tr>
+<tr><td>ಮರುಪ್ರಾರಂಭಿಸಿ</td><td><code>rc-service sing-box restart</code></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="OpenWrt">
+<p><a href="https://openwrt.org/docs/guide-developer/procd-init-scripts">OpenWrt</a> ನಲ್ಲಿ <code>/etc/config/sing-box</code> ಫೈಲ್ ಸೇವೆಯನ್ನು ನಿಯಂತ್ರಿಸುತ್ತದೆ.
+<code>enabled</code> ಆಯ್ಕೆಯ ಮೌಲ್ಯವನ್ನು <code>1</code> ಎಂದು ಹೊಂದಿಸಬೇಕು. <code>conffile</code> ಆಯ್ಕೆಯ ಡೀಫಾಲ್ಟ್ ಮೌಲ್ಯ <code>/etc/sing-box/config.json</code> ಆಗಿದೆ.</p>
+<table>
+<thead>
+<tr><th>ಕಾರ್ಯ</th><th>ಆಜ್ಞೆ</th></tr>
+</thead>
+<tbody>
+<tr><td>ಬೂಟ್ ಆಗುವಾಗ ಸ್ವಯಂಚಾಲಿತ ಪ್ರಾರಂಭ ಸಕ್ರಿಯಗೊಳಿಸಿ</td><td><code>/etc/init.d/sing-box enable</code></td></tr>
+<tr><td>ಬೂಟ್ ಆಗುವಾಗ ಸ್ವಯಂಚಾಲಿತ ಪ್ರಾರಂಭ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ</td><td><code>/etc/init.d/sing-box disable</code></td></tr>
+<tr><td>ಪ್ರಾರಂಭಿಸಿ</td><td><code>/etc/init.d/sing-box start</code></td></tr>
+<tr><td>ನಿಲ್ಲಿಸಿ</td><td><code>/etc/init.d/sing-box stop</code></td></tr>
+<tr><td>ಮರುಪ್ರಾರಂಭಿಸಿ</td><td><code>/etc/init.d/sing-box restart</code></td></tr>
+<tr><td>ಲಾಗ್‌ಗಳನ್ನು ನೋಡಿ</td><td><code>logread -e sing-box</code></td></tr>
+<tr><td>ಹೊಸ ಲಾಗ್‌ಗಳು ಬಂದಂತೆ ನೋಡಿ</td><td><code>logread -f -e sing-box</code></td></tr>
+</tbody>
+</table>
+</section>
+</section>
+14:["$","$L23",null,{"lang":"kn","slug":"$9:0:1:d:r:props:children:1:props:serverProvidedParams:params:slug","article":{"title":"ಪ್ಯಾಕೇಜ್ ಮ್ಯಾನೇಜರ್","html":"$24"}}]
+1a:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+25:I[27201,["$2"],"IconMark"]
+17:null
+1d:[["$","title","0",{"children":"ಪ್ಯಾಕೇಜ್ ಮ್ಯಾನೇಜರ್ · sing-box"}],["$","link","1",{"rel":"canonical","href":"https://sing-box.sagernet.org/kn/docs/installation/package-manager/"}],["$","link","2",{"rel":"icon","href":"/icon.svg"}],["$","$L25","3",{}]]

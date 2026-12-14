@@ -1,0 +1,254 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/0a4b92i8jmkt_.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+d:"ClientSegmentRoot"
+e:I[92825,["$2"],"$d"]
+f:"/_next/static/chunks/05kaudz7aw0m8.js"
+10:"/_next/static/chunks/26l326l76kqf9.js"
+11:"/_next/static/chunks/3ry2jnp0gt3cy.js"
+12:"/_next/static/chunks/0wn7m2yuwil5b.js"
+13:"/_next/static/chunks/169y75x-ucclx.js"
+14:I[11951,["$f","$10","$11","$12","$13"],"default"]
+18:"/_next/static/chunks/3_vh8g633fn2k.js"
+19:"/_next/static/chunks/1en27y5a60uvu.js"
+1a:"/_next/static/chunks/0cp-n50mj8fc-.js"
+1b:"/_next/static/chunks/3m_q6bu_-ljig.js"
+1c:I[48396,["$f","$10","$11","$12","$13","$18","$19","$1a","$1b"],"Article"]
+24:"ViewportBoundary"
+25:I[97367,["$2"],"$24"]
+26:"MetadataBoundary"
+27:I[97367,["$2"],"$26"]
+28:"$Sreact.suspense"
+29:I[27201,["$2"],"IconMark"]
+:HL["/_next/static/chunks/2kio3uzn7rvh5.css","style"]
+6:X
+6:C
+7:X
+1d:T34b3,<h2 id="repository-installation">저장소에서 설치</h2>
+<p>공식 APT 또는 DNF 저장소를 사용하면 패키지 관리자를 통해 업데이트를 받을 수 있습니다.
+아래 명령은 안정 버전을 설치합니다. 다른 브랜치의 업데이트를 받으려면 마지막 설치 명령에서 <code>sing-box</code>를 해당 패키지 이름으로 바꾸세요.</p>
+<table>
+<thead>
+<tr><th>패키지 이름</th><th>릴리스</th></tr>
+</thead>
+<tbody>
+<tr><td><code>sing-box</code></td><td><code>stable</code> 브랜치의 안정 버전</td></tr>
+<tr><td><code>sing-box-testing</code></td><td>알파, 베타, 릴리스 후보 버전을 포함한 <code>testing</code> 브랜치의 개발 버전</td></tr>
+<tr><td><code>sing-box-beta</code></td><td><code>stable</code> 브랜치의 사전 릴리스</td></tr>
+<tr><td><code>sing-box-oldstable</code></td><td>이전 안정 브랜치(<code>oldstable</code>)의 릴리스(제공되는 경우)</td></tr>
+</tbody>
+</table>
+<section>
+<section data-tab="Debian / APT">
+<p>시스템에 <code>systemd-sysusers</code>가 없다면 sing-box 1.14를 설치하기 전에 <code>systemd-standalone-sysusers</code>를 설치하세요.</p>
+<pre><code class="language-bash">sudo apt-get update &amp;&amp;
+sudo apt-get install ca-certificates curl &amp;&amp;
+sudo install -d -m 0755 /etc/apt/keyrings &amp;&amp;
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &amp;&amp;
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &amp;&amp;
+sudo tee /etc/apt/sources.list.d/sagernet.sources &gt;/dev/null &lt;&lt;'EOF_APT' &amp;&amp;
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &amp;&amp;
+sudo apt-get install sing-box
+</code></pre>
+</section>
+<section data-tab="Red Hat / DNF 5">
+<pre><code class="language-bash">sudo dnf install dnf5-plugins &amp;&amp;
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &amp;&amp;
+sudo dnf install sing-box
+</code></pre>
+</section>
+<section data-tab="Red Hat / DNF 4">
+<pre><code class="language-bash">sudo dnf install dnf-plugins-core &amp;&amp;
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &amp;&amp;
+sudo dnf install sing-box
+</code></pre>
+</section>
+</section>
+<aside data-type="info" data-title="">
+<p>위 패키지 중 하나만 설치하세요. <code>sing-box-beta</code>에서 개발 브랜치로 전환하려면 <code>/etc/sing-box/</code> 디렉터리를 백업한 후 시스템에 맞는 명령을 실행하세요.</p>
+<ul>
+<li>APT — <code>sudo apt-get update &amp;&amp; sudo apt-get remove sing-box-beta &amp;&amp; sudo apt-get install sing-box-testing</code></li>
+<li>DNF — <code>sudo dnf swap sing-box-beta sing-box-testing</code></li>
+</ul>
+<p>APT에서는 <code>purge</code>를 사용하지 마세요. 설정 파일을 어떻게 처리할지 묻는 메시지가 나타나면 기존 파일을 유지하세요.
+전환한 후 <code>/etc/sing-box/config.json</code>을 확인하세요. 서비스가 실행 중이었다면 <code>sudo systemctl restart sing-box</code> 명령으로 재시작하세요.</p>
+</aside>
+<h2 id="manual-installation">수동 설치</h2>
+<p><a href="https://sing-box.app/install.sh">설치 스크립트</a>는 저장소를 추가하지 않고 <a href="https://github.com/SagerNet/sing-box/releases">GitHub Releases</a>에서 패키지를 다운로드하여 설치합니다.
+Debian 계열 배포판과 RPM 기반 배포판, Arch Linux, Alpine Linux 및 OpenWrt(<code>opkg</code> 또는 <code>apk</code>)를 지원합니다.
+<code>sudo</code>를 사용할 수 없다면 root 권한으로 실행하세요.</p>
+<p>다음 명령으로 최신 안정 버전을 설치하세요.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh
+</code></pre>
+<p><code>--beta</code> 옵션을 지정하면 GitHub 릴리스 목록의 첫 번째 항목이 선택됩니다. 브랜치에 관계없이 안정 버전이나 사전 릴리스가 선택될 수 있습니다.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+</code></pre>
+<p>특정 버전을 설치하려면 맨 앞의 <code>v</code>를 제외한 버전 번호를 입력하세요. 예시의 <code>1.14.9</code>를 원하는 버전 번호로 바꾸세요.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+</code></pre>
+<h2 id="managed-installation">관리형 설치</h2>
+<section>
+<section data-tab="Linux">
+<table>
+<thead>
+<tr><th>패키지 관리자</th><th>플랫폼</th><th>명령</th><th>버전</th></tr>
+</thead>
+<tbody>
+<tr><td>pacman</td><td>Arch Linux</td><td><code>sudo pacman -S sing-box</code></td><td><a href="https://archlinux.org/packages/extra/x86_64/sing-box/"><img src="https://repology.org/badge/version-for-repo/arch/sing-box.svg" alt="Arch Linux" /></a></td></tr>
+<tr><td>Nix</td><td>NixOS</td><td><code>nix-env -iA nixos.sing-box</code></td><td><a href="https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix"><img src="https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg" alt="nixpkgs" /></a></td></tr>
+<tr><td>Homebrew</td><td>Linux</td><td><code>brew install sing-box</code></td><td><a href="https://formulae.brew.sh/formula/sing-box"><img src="https://repology.org/badge/version-for-repo/homebrew/sing-box.svg" alt="Homebrew" /></a></td></tr>
+<tr><td>apk</td><td>Alpine Linux</td><td><code>apk add sing-box</code></td><td><a href="https://pkgs.alpinelinux.org/packages?name=sing-box"><img src="https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg" alt="Alpine Linux" /></a></td></tr>
+<tr><td>oma</td><td>AOSC OS</td><td><code>oma install sing-box</code></td><td><a href="https://packages.aosc.io/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/aosc/sing-box.svg" alt="AOSC OS" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="macOS">
+<table>
+<thead>
+<tr><th>패키지 관리자</th><th>명령</th><th>버전</th></tr>
+</thead>
+<tbody>
+<tr><td>Homebrew</td><td><code>brew install sing-box</code></td><td><a href="https://formulae.brew.sh/formula/sing-box"><img src="https://repology.org/badge/version-for-repo/homebrew/sing-box.svg" alt="Homebrew" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="Windows">
+<table>
+<thead>
+<tr><th>패키지 관리자</th><th>명령</th><th>버전</th></tr>
+</thead>
+<tbody>
+<tr><td>Scoop</td><td><code>scoop install sing-box</code></td><td><a href="https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json"><img src="https://repology.org/badge/version-for-repo/scoop/sing-box.svg" alt="Scoop" /></a></td></tr>
+<tr><td>WinGet</td><td><code>winget install --id SagerNet.sing-box --exact</code></td><td><a href="https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box"><img src="https://img.shields.io/winget/v/SagerNet.sing-box.svg" alt="WinGet" /></a></td></tr>
+<tr><td>Chocolatey</td><td><code>choco install sing-box</code></td><td><a href="https://community.chocolatey.org/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg" alt="Chocolatey" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="Android">
+<table>
+<thead>
+<tr><th>패키지 관리자</th><th>명령</th><th>버전</th></tr>
+</thead>
+<tbody>
+<tr><td>Termux</td><td><code>pkg install sing-box</code></td><td><a href="https://github.com/termux/termux-packages/tree/master/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/termux/sing-box.svg" alt="Termux" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="FreeBSD">
+<table>
+<thead>
+<tr><th>패키지 관리자</th><th>명령</th><th>버전</th></tr>
+</thead>
+<tbody>
+<tr><td>pkg</td><td><code>pkg install sing-box</code></td><td><a href="https://www.freshports.org/net/sing-box/"><img src="https://repology.org/badge/version-for-repo/freebsd/sing-box.svg" alt="FreeBSD" /></a></td></tr>
+</tbody>
+</table>
+</section>
+</section>
+<h2 id="problematic-sources">문제가 있는 소스</h2>
+<p><code>sing-box version</code>을 실행하면 설치된 버전과 빌드에 사용된 Go 도구 모음 및 빌드 태그를 확인할 수 있습니다.
+패키징 관련 문제는 해당 패키지의 유지 관리자에게 보고하세요.</p>
+<table>
+<thead>
+<tr><th>제공처</th><th>공식 릴리스와의 차이점</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://pkgs.alpinelinux.org/packages?name=sing-box">Alpine Linux</a></td><td>NaiveProxy 아웃바운드, CCM, OCM이 포함되지 않습니다.</td></tr>
+<tr><td><a href="https://github.com/termux/termux-packages/tree/master/packages/sing-box">Termux</a></td><td>ACME, Tailscale 등의 기능이 포함되지 않습니다.</td></tr>
+<tr><td><a href="https://www.freshports.org/net/sing-box/">FreeBSD ports</a></td><td>기본적으로 <code>with_quic</code>과 <code>with_utls</code>만 활성화됩니다.</td></tr>
+<tr><td><a href="https://community.chocolatey.org/packages/sing-box">Chocolatey</a></td><td>최신 안정 버전의 배포가 늦어질 수 있습니다.</td></tr>
+</tbody>
+</table>
+<p>패키지 유지 관리자는 최신 안정 버전, 지원되는 Go 버전, 대상 플랫폼에 맞는 <code>release/DEFAULT_BUILD_TAGS*</code> 파일과 <code>release/LDFLAGS</code>를 사용해야 합니다.
+빌드 태그를 변경하면 일부 기능이 비활성화되거나 성능이 저하될 수 있습니다. 자세한 내용은 <a href="/ko/docs/installation/build-from-source/">소스에서 빌드</a>를 참조하세요.</p>
+<h2 id="service-management">서비스 관리</h2>
+<p>공식 Linux 패키지는 <code>/etc/sing-box/config.json</code> 파일에 예제 설정을 제공합니다.
+서비스를 시작하기 전에 이 파일을 실제로 사용할 설정 파일로 바꾸세요.</p>
+<section>
+<section data-tab="systemd">
+<p>기본 <a href="https://systemd.io/">systemd</a> 서비스는 <code>/etc/sing-box/</code> 디렉터리의 모든 <code>.json</code> 파일을 불러옵니다.
+여러 인스턴스를 개별적으로 실행하려면 대신 템플릿 유닛을 사용하세요. 예를 들어 <code>sing-box@home</code>은 <code>/etc/sing-box/home.json</code>만 불러옵니다.</p>
+<table>
+<thead>
+<tr><th>작업</th><th>명령</th></tr>
+</thead>
+<tbody>
+<tr><td>설정 확인</td><td><code>sudo sing-box check -C /etc/sing-box</code></td></tr>
+<tr><td>부팅 시 자동 시작 활성화</td><td><code>sudo systemctl enable sing-box</code></td></tr>
+<tr><td>부팅 시 자동 시작 비활성화</td><td><code>sudo systemctl disable sing-box</code></td></tr>
+<tr><td>시작</td><td><code>sudo systemctl start sing-box</code></td></tr>
+<tr><td>중지</td><td><code>sudo systemctl stop sing-box</code></td></tr>
+<tr><td>설정 다시 불러오기</td><td><code>sudo systemctl reload sing-box</code></td></tr>
+<tr><td>재시작</td><td><code>sudo systemctl restart sing-box</code></td></tr>
+<tr><td>상태 확인</td><td><code>sudo systemctl status sing-box</code></td></tr>
+<tr><td>로그 보기</td><td><code>sudo journalctl -u sing-box --output cat -e</code></td></tr>
+<tr><td>실시간 로그 보기</td><td><code>sudo journalctl -u sing-box --output cat -f</code></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="OpenRC">
+<p>Alpine Linux에서 <a href="https://github.com/OpenRC/openrc">OpenRC</a>는 기본적으로 <code>/etc/sing-box/</code>에서 설정을 불러옵니다.
+다른 파일이나 디렉터리를 사용하려면 <code>/etc/conf.d/sing-box</code>에서 <code>SINGBOX_CONFIG</code>를 설정하세요.</p>
+<table>
+<thead>
+<tr><th>작업</th><th>명령</th></tr>
+</thead>
+<tbody>
+<tr><td>설정 확인</td><td><code>rc-service sing-box checkconfig</code></td></tr>
+<tr><td>부팅 시 자동 시작 활성화</td><td><code>rc-update add sing-box default</code></td></tr>
+<tr><td>부팅 시 자동 시작 비활성화</td><td><code>rc-update del sing-box default</code></td></tr>
+<tr><td>시작</td><td><code>rc-service sing-box start</code></td></tr>
+<tr><td>중지</td><td><code>rc-service sing-box stop</code></td></tr>
+<tr><td>설정 다시 불러오기</td><td><code>rc-service sing-box reload</code></td></tr>
+<tr><td>재시작</td><td><code>rc-service sing-box restart</code></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="OpenWrt">
+<p><a href="https://openwrt.org/docs/guide-developer/procd-init-scripts">OpenWrt</a>에서는 <code>/etc/config/sing-box</code> 파일로 서비스를 제어합니다.
+<code>enabled</code>는 반드시 <code>1</code>로 설정해야 합니다. <code>conffile</code>의 기본값은 <code>/etc/sing-box/config.json</code>입니다.</p>
+<table>
+<thead>
+<tr><th>작업</th><th>명령</th></tr>
+</thead>
+<tbody>
+<tr><td>부팅 시 자동 시작 활성화</td><td><code>/etc/init.d/sing-box enable</code></td></tr>
+<tr><td>부팅 시 자동 시작 비활성화</td><td><code>/etc/init.d/sing-box disable</code></td></tr>
+<tr><td>시작</td><td><code>/etc/init.d/sing-box start</code></td></tr>
+<tr><td>중지</td><td><code>/etc/init.d/sing-box stop</code></td></tr>
+<tr><td>재시작</td><td><code>/etc/init.d/sing-box restart</code></td></tr>
+<tr><td>로그 보기</td><td><code>logread -e sing-box</code></td></tr>
+<tr><td>실시간 로그 보기</td><td><code>logread -f -e sing-box</code></td></tr>
+</tbody>
+</table>
+</section>
+</section>
+17:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L1c",null,{"lang":"ko","slug":"$c:0:1:d:r:props:children:1:props:serverProvidedParams:params:slug","article":{"title":"패키지 관리자","html":"$1d"}}],["$L1e","$L1f","$L20","$L21"],"$L22"]}],"p":"$@23","v":null,"s":"$7"}}]]
+c:[["children",{"s":{"n":"slug","t":"oc","k":"installation/package-manager","s":[]},"h":96,"d":{"r":["$","$1","c",{"children":[[["$","script","script-0",{"src":"/_next/static/chunks/05kaudz7aw0m8.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/26l326l76kqf9.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/3ry2jnp0gt3cy.js","async":true}],["$","script","script-3",{"src":"/_next/static/chunks/0wn7m2yuwil5b.js","async":true}],["$","script","script-4",{"src":"/_next/static/chunks/169y75x-ucclx.js","async":true}]],["$","$Le",null,{"Component":"$14","slots":{"children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]},"serverProvidedParams":{"params":{"lang":"ko","slug":["installation","package-manager"]},"promises":["$@15"]}}]]}],"p":"$@16","v":null,"s":"$7"},"c":"$Q17"}]]
+a:[["children",{"s":"docs","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$6","s":"$7"},"c":"$Qc"}]]
+8:[["children",{"s":{"n":"lang","t":"d","k":"ko","s":["api","llms-full.txt","llms.txt"]},"h":112,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2kio3uzn7rvh5.css","precedence":"next"}]],["$","html",null,{"lang":"ko","dir":"ltr","suppressHydrationWarning":true,"children":["$","body",null,{"className":"flex flex-col min-h-screen","children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]}]}]]}],"p":"$@9","v":null,"s":"$7"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]]}],"p":"$@5","v":"$6","s":"$7"},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L25",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L27",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$28",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"패키지 관리자 · sing-box"}],["$","link","1",{"rel":"canonical","href":"https://sing-box.sagernet.org/ko/docs/installation/package-manager/"}],["$","link","2",{"rel":"icon","href":"/icon.svg"}],["$","$L29","3",{}]]}]}],null]}],null]}],"p":"$@2a","v":null,"s":"$7"}},"u":"$@2b","b":"E8mZqbem-TQUzHwZQ08do"}
+2c:I[97367,["$2"],"OutletBoundary"]
+15:"$c:0:1:d:r:props:children:1:props:serverProvidedParams:params"
+1e:["$","script","script-0",{"src":"/_next/static/chunks/3_vh8g633fn2k.js","async":true}]
+1f:["$","script","script-1",{"src":"/_next/static/chunks/1en27y5a60uvu.js","async":true}]
+20:["$","script","script-2",{"src":"/_next/static/chunks/0cp-n50mj8fc-.js","async":true}]
+21:["$","script","script-3",{"src":"/_next/static/chunks/3m_q6bu_-ljig.js","async":true}]
+22:["$","$L2c",null,{"children":["$","$28",null,{"name":"Next.MetadataOutlet","children":"$@2d"}]}]
+7:300
+2d:null
+2b:true
+7:C
+b:"$undefined"
+9:"$undefined"
+5:"$undefined"
+2a:"$undefined"
+16:"$undefined"
+23:"$undefined"

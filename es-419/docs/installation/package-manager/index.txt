@@ -1,0 +1,244 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/0a4b92i8jmkt_.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+a:"ClientSegmentRoot"
+b:I[92825,["$2"],"$a"]
+c:"/_next/static/chunks/05kaudz7aw0m8.js"
+d:"/_next/static/chunks/26l326l76kqf9.js"
+e:"/_next/static/chunks/3ry2jnp0gt3cy.js"
+f:"/_next/static/chunks/0wn7m2yuwil5b.js"
+10:"/_next/static/chunks/169y75x-ucclx.js"
+11:I[11951,["$c","$d","$e","$f","$10"],"default"]
+15:I[97367,["$2"],"OutletBoundary"]
+16:"$Sreact.suspense"
+18:"ViewportBoundary"
+19:I[97367,["$2"],"$18"]
+1b:"MetadataBoundary"
+1c:I[97367,["$2"],"$1b"]
+1e:I[68027,[],"default",1]
+:HL["/_next/static/chunks/2kio3uzn7rvh5.css","style"]
+5:X
+13:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$L14",[["$","script","script-0",{"src":"/_next/static/chunks/3_vh8g633fn2k.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/1en27y5a60uvu.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/0cp-n50mj8fc-.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/_next/static/chunks/3m_q6bu_-ljig.js","async":true,"nonce":"$undefined"}]],["$","$L15",null,{"children":["$","$16",null,{"name":"Next.MetadataOutlet","children":"$@17"}]}]]}],"p":false,"v":null}}]]
+9:[["children",{"s":{"n":"slug","t":"oc","k":"installation/package-manager","s":[]},"h":512,"d":{"r":["$","$1","c",{"children":[[["$","script","script-0",{"src":"/_next/static/chunks/05kaudz7aw0m8.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/26l326l76kqf9.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/3ry2jnp0gt3cy.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/_next/static/chunks/0wn7m2yuwil5b.js","async":true,"nonce":"$undefined"}],["$","script","script-4",{"src":"/_next/static/chunks/169y75x-ucclx.js","async":true,"nonce":"$undefined"}]],["$","$Lb",null,{"Component":"$11","slots":{"children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]},"serverProvidedParams":{"params":{"lang":"es-419","slug":["installation","package-manager"]},"promises":["$@12"]}}]]}],"p":false,"v":null},"c":"$Q13"}]]
+8:[["children",{"s":"docs","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$5"},"c":"$Q9"}]]
+6:[["children",{"s":{"n":"lang","t":"d","k":"es-419","s":["api","llms-full.txt","llms.txt"]},"h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2kio3uzn7rvh5.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],"$L7"]}],"p":false,"v":null},"c":"$Q8"}]]
+0:{"P":null,"c":["","es-419","docs","installation","package-manager",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$5"},"c":"$Q6"},"h":{"r":["$","$1","h",{"children":[null,["$","$L19",null,{"children":"$L1a"}],["$","$L1c",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$16",null,{"name":"Next.Metadata","children":"$L1d"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$1e",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"E8mZqbem-TQUzHwZQ08do"}
+5:C
+12:"$9:0:1:d:r:props:children:1:props:serverProvidedParams:params"
+7:["$","html",null,{"lang":"es-419","dir":"ltr","suppressHydrationWarning":true,"children":["$","body",null,{"className":"flex flex-col min-h-screen","children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]}]}]
+1f:"/_next/static/chunks/3_vh8g633fn2k.js"
+20:"/_next/static/chunks/1en27y5a60uvu.js"
+21:"/_next/static/chunks/0cp-n50mj8fc-.js"
+22:"/_next/static/chunks/3m_q6bu_-ljig.js"
+23:I[48396,["$c","$d","$e","$f","$10","$1f","$20","$21","$22"],"Article"]
+24:T33bc,<h2 id="repository-installation">Instalación desde el repositorio</h2>
+<p>Usa el repositorio oficial de APT o DNF para recibir actualizaciones a través del administrador de paquetes.
+Los siguientes comandos instalan la versión estable. Para seguir otra rama, reemplaza <code>sing-box</code> por el nombre del paquete correspondiente en el último comando de instalación.</p>
+<table>
+<thead>
+<tr><th>Paquete</th><th>Versiones</th></tr>
+</thead>
+<tbody>
+<tr><td><code>sing-box</code></td><td>Versiones estables de la rama <code>stable</code></td></tr>
+<tr><td><code>sing-box-testing</code></td><td>Versiones de desarrollo de la rama <code>testing</code>, incluidas las versiones alfa, beta y candidatas a publicación</td></tr>
+<tr><td><code>sing-box-beta</code></td><td>Versiones preliminares de la rama <code>stable</code></td></tr>
+<tr><td><code>sing-box-oldstable</code></td><td>Versiones de la rama estable anterior (<code>oldstable</code>), cuando estén disponibles</td></tr>
+</tbody>
+</table>
+<section>
+<section data-tab="Debian / APT">
+<p>Si tu sistema no cuenta con <code>systemd-sysusers</code>, instala <code>systemd-standalone-sysusers</code> antes de instalar sing-box 1.14.</p>
+<pre><code class="language-bash">sudo apt-get update &amp;&amp;
+sudo apt-get install ca-certificates curl &amp;&amp;
+sudo install -d -m 0755 /etc/apt/keyrings &amp;&amp;
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &amp;&amp;
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &amp;&amp;
+sudo tee /etc/apt/sources.list.d/sagernet.sources &gt;/dev/null &lt;&lt;'EOF_APT' &amp;&amp;
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &amp;&amp;
+sudo apt-get install sing-box
+</code></pre>
+</section>
+<section data-tab="Red Hat / DNF 5">
+<pre><code class="language-bash">sudo dnf install dnf5-plugins &amp;&amp;
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &amp;&amp;
+sudo dnf install sing-box
+</code></pre>
+</section>
+<section data-tab="Red Hat / DNF 4">
+<pre><code class="language-bash">sudo dnf install dnf-plugins-core &amp;&amp;
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &amp;&amp;
+sudo dnf install sing-box
+</code></pre>
+</section>
+</section>
+<aside data-type="info" data-title="">
+<p>Instala solo uno de estos paquetes a la vez. Para cambiar de <code>sing-box-beta</code> a la rama de desarrollo, crea una copia de respaldo de <code>/etc/sing-box/</code> y ejecuta el comando que corresponda a tu sistema.</p>
+<ul>
+<li>APT — <code>sudo apt-get update &amp;&amp; sudo apt-get remove sing-box-beta &amp;&amp; sudo apt-get install sing-box-testing</code></li>
+<li>DNF — <code>sudo dnf swap sing-box-beta sing-box-testing</code></li>
+</ul>
+<p>Si usas APT, evita <code>purge</code> y conserva el archivo de configuración actual si se te solicita.
+Después del cambio, revisa <code>/etc/sing-box/config.json</code>. Si el servicio estaba en ejecución, reinícialo con <code>sudo systemctl restart sing-box</code>.</p>
+</aside>
+<h2 id="manual-installation">Instalación manual</h2>
+<p>El <a href="https://sing-box.app/install.sh">script de instalación</a> descarga un paquete de <a href="https://github.com/SagerNet/sing-box/releases">GitHub Releases</a> y lo instala sin agregar ningún repositorio.
+Es compatible con las distribuciones basadas en Debian o RPM, Arch Linux, Alpine Linux y OpenWrt (<code>opkg</code> o <code>apk</code>).
+Si <code>sudo</code> no está disponible, ejecuta el script como usuario root.</p>
+<p>Ejecuta el siguiente comando para instalar la versión estable más reciente.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh
+</code></pre>
+<p>La opción <code>--beta</code> selecciona la primera entrada de la lista de versiones de GitHub. Puede ser una versión estable o preliminar de cualquier rama.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+</code></pre>
+<p>Para instalar una versión específica, indica su número sin la <code>v</code> inicial. Reemplaza <code>1.14.9</code> por la versión que quieras instalar.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+</code></pre>
+<h2 id="managed-installation">Instalación administrada</h2>
+<section>
+<section data-tab="Linux">
+<table>
+<thead>
+<tr><th>Administrador de paquetes</th><th>Plataforma</th><th>Comando</th><th>Versión</th></tr>
+</thead>
+<tbody>
+<tr><td>pacman</td><td>Arch Linux</td><td><code>sudo pacman -S sing-box</code></td><td><a href="https://archlinux.org/packages/extra/x86_64/sing-box/"><img src="https://repology.org/badge/version-for-repo/arch/sing-box.svg" alt="Arch Linux" /></a></td></tr>
+<tr><td>Nix</td><td>NixOS</td><td><code>nix-env -iA nixos.sing-box</code></td><td><a href="https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix"><img src="https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg" alt="nixpkgs" /></a></td></tr>
+<tr><td>Homebrew</td><td>Linux</td><td><code>brew install sing-box</code></td><td><a href="https://formulae.brew.sh/formula/sing-box"><img src="https://repology.org/badge/version-for-repo/homebrew/sing-box.svg" alt="Homebrew" /></a></td></tr>
+<tr><td>apk</td><td>Alpine Linux</td><td><code>apk add sing-box</code></td><td><a href="https://pkgs.alpinelinux.org/packages?name=sing-box"><img src="https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg" alt="Alpine Linux" /></a></td></tr>
+<tr><td>oma</td><td>AOSC OS</td><td><code>oma install sing-box</code></td><td><a href="https://packages.aosc.io/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/aosc/sing-box.svg" alt="AOSC OS" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="macOS">
+<table>
+<thead>
+<tr><th>Administrador de paquetes</th><th>Comando</th><th>Versión</th></tr>
+</thead>
+<tbody>
+<tr><td>Homebrew</td><td><code>brew install sing-box</code></td><td><a href="https://formulae.brew.sh/formula/sing-box"><img src="https://repology.org/badge/version-for-repo/homebrew/sing-box.svg" alt="Homebrew" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="Windows">
+<table>
+<thead>
+<tr><th>Administrador de paquetes</th><th>Comando</th><th>Versión</th></tr>
+</thead>
+<tbody>
+<tr><td>Scoop</td><td><code>scoop install sing-box</code></td><td><a href="https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json"><img src="https://repology.org/badge/version-for-repo/scoop/sing-box.svg" alt="Scoop" /></a></td></tr>
+<tr><td>WinGet</td><td><code>winget install --id SagerNet.sing-box --exact</code></td><td><a href="https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box"><img src="https://img.shields.io/winget/v/SagerNet.sing-box.svg" alt="WinGet" /></a></td></tr>
+<tr><td>Chocolatey</td><td><code>choco install sing-box</code></td><td><a href="https://community.chocolatey.org/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg" alt="Chocolatey" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="Android">
+<table>
+<thead>
+<tr><th>Administrador de paquetes</th><th>Comando</th><th>Versión</th></tr>
+</thead>
+<tbody>
+<tr><td>Termux</td><td><code>pkg install sing-box</code></td><td><a href="https://github.com/termux/termux-packages/tree/master/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/termux/sing-box.svg" alt="Termux" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="FreeBSD">
+<table>
+<thead>
+<tr><th>Administrador de paquetes</th><th>Comando</th><th>Versión</th></tr>
+</thead>
+<tbody>
+<tr><td>pkg</td><td><code>pkg install sing-box</code></td><td><a href="https://www.freshports.org/net/sing-box/"><img src="https://repology.org/badge/version-for-repo/freebsd/sing-box.svg" alt="FreeBSD" /></a></td></tr>
+</tbody>
+</table>
+</section>
+</section>
+<h2 id="problematic-sources">Fuentes problemáticas</h2>
+<p>Ejecuta <code>sing-box version</code> para verificar la versión instalada, la cadena de herramientas de Go y las etiquetas de compilación.
+Reporta los problemas de empaquetado a quienes mantienen el paquete correspondiente.</p>
+<table>
+<thead>
+<tr><th>Origen</th><th>Diferencias con las versiones oficiales</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://pkgs.alpinelinux.org/packages?name=sing-box">Alpine Linux</a></td><td>No incluye el saliente NaiveProxy, CCM ni OCM.</td></tr>
+<tr><td><a href="https://github.com/termux/termux-packages/tree/master/packages/sing-box">Termux</a></td><td>No incluye funciones como ACME y Tailscale.</td></tr>
+<tr><td><a href="https://www.freshports.org/net/sing-box/">FreeBSD ports</a></td><td>De forma predeterminada, solo habilita <code>with_quic</code> y <code>with_utls</code>.</td></tr>
+<tr><td><a href="https://community.chocolatey.org/packages/sing-box">Chocolatey</a></td><td>Es posible que aún no ofrezca la versión estable más reciente.</td></tr>
+</tbody>
+</table>
+<p>Quienes mantienen los paquetes deben usar la versión estable más reciente, una versión de Go con soporte, el archivo <code>release/DEFAULT_BUILD_TAGS*</code> adecuado y <code>release/LDFLAGS</code>.
+Cambiar las etiquetas de compilación puede deshabilitar funciones o reducir el rendimiento. Consulta <a href="/es-419/docs/installation/build-from-source/">Compilar desde el código fuente</a>.</p>
+<h2 id="service-management">Administración del servicio</h2>
+<p>Los paquetes oficiales para Linux incluyen una configuración de ejemplo en <code>/etc/sing-box/config.json</code>.
+Reemplázala por tu propia configuración antes de iniciar el servicio.</p>
+<section>
+<section data-tab="systemd">
+<p>El servicio predeterminado de <a href="https://systemd.io/">systemd</a> carga todos los archivos <code>.json</code> de <code>/etc/sing-box/</code>.
+Para ejecutar instancias independientes, usa la unidad de plantilla. Por ejemplo, <code>sing-box@home</code> solo carga <code>/etc/sing-box/home.json</code>.</p>
+<table>
+<thead>
+<tr><th>Operación</th><th>Comando</th></tr>
+</thead>
+<tbody>
+<tr><td>Verificar la configuración</td><td><code>sudo sing-box check -C /etc/sing-box</code></td></tr>
+<tr><td>Habilitar el inicio automático</td><td><code>sudo systemctl enable sing-box</code></td></tr>
+<tr><td>Deshabilitar el inicio automático</td><td><code>sudo systemctl disable sing-box</code></td></tr>
+<tr><td>Iniciar</td><td><code>sudo systemctl start sing-box</code></td></tr>
+<tr><td>Detener</td><td><code>sudo systemctl stop sing-box</code></td></tr>
+<tr><td>Recargar</td><td><code>sudo systemctl reload sing-box</code></td></tr>
+<tr><td>Reiniciar</td><td><code>sudo systemctl restart sing-box</code></td></tr>
+<tr><td>Ver el estado</td><td><code>sudo systemctl status sing-box</code></td></tr>
+<tr><td>Ver los registros</td><td><code>sudo journalctl -u sing-box --output cat -e</code></td></tr>
+<tr><td>Seguir los registros en tiempo real</td><td><code>sudo journalctl -u sing-box --output cat -f</code></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="OpenRC">
+<p>En Alpine Linux, <a href="https://github.com/OpenRC/openrc">OpenRC</a> carga la configuración de <code>/etc/sing-box/</code> de forma predeterminada.
+Para usar otro archivo o directorio, define <code>SINGBOX_CONFIG</code> en <code>/etc/conf.d/sing-box</code>.</p>
+<table>
+<thead>
+<tr><th>Operación</th><th>Comando</th></tr>
+</thead>
+<tbody>
+<tr><td>Verificar la configuración</td><td><code>rc-service sing-box checkconfig</code></td></tr>
+<tr><td>Habilitar el inicio automático</td><td><code>rc-update add sing-box default</code></td></tr>
+<tr><td>Deshabilitar el inicio automático</td><td><code>rc-update del sing-box default</code></td></tr>
+<tr><td>Iniciar</td><td><code>rc-service sing-box start</code></td></tr>
+<tr><td>Detener</td><td><code>rc-service sing-box stop</code></td></tr>
+<tr><td>Recargar</td><td><code>rc-service sing-box reload</code></td></tr>
+<tr><td>Reiniciar</td><td><code>rc-service sing-box restart</code></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="OpenWrt">
+<p>En <a href="https://openwrt.org/docs/guide-developer/procd-init-scripts">OpenWrt</a>, el archivo <code>/etc/config/sing-box</code> controla el servicio.
+La opción <code>enabled</code> debe tener el valor <code>1</code>. El valor predeterminado de <code>conffile</code> es <code>/etc/sing-box/config.json</code>.</p>
+<table>
+<thead>
+<tr><th>Operación</th><th>Comando</th></tr>
+</thead>
+<tbody>
+<tr><td>Habilitar el inicio automático</td><td><code>/etc/init.d/sing-box enable</code></td></tr>
+<tr><td>Deshabilitar el inicio automático</td><td><code>/etc/init.d/sing-box disable</code></td></tr>
+<tr><td>Iniciar</td><td><code>/etc/init.d/sing-box start</code></td></tr>
+<tr><td>Detener</td><td><code>/etc/init.d/sing-box stop</code></td></tr>
+<tr><td>Reiniciar</td><td><code>/etc/init.d/sing-box restart</code></td></tr>
+<tr><td>Ver los registros</td><td><code>logread -e sing-box</code></td></tr>
+<tr><td>Seguir los registros en tiempo real</td><td><code>logread -f -e sing-box</code></td></tr>
+</tbody>
+</table>
+</section>
+</section>
+14:["$","$L23",null,{"lang":"es-419","slug":"$9:0:1:d:r:props:children:1:props:serverProvidedParams:params:slug","article":{"title":"Administrador de paquetes","html":"$24"}}]
+1a:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+25:I[27201,["$2"],"IconMark"]
+17:null
+1d:[["$","title","0",{"children":"Administrador de paquetes · sing-box"}],["$","link","1",{"rel":"canonical","href":"https://sing-box.sagernet.org/es-419/docs/installation/package-manager/"}],["$","link","2",{"rel":"icon","href":"/icon.svg"}],["$","$L25","3",{}]]

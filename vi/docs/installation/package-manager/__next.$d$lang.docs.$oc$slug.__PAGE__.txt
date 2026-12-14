@@ -1,0 +1,254 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/0a4b92i8jmkt_.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+d:"ClientSegmentRoot"
+e:I[92825,["$2"],"$d"]
+f:"/_next/static/chunks/05kaudz7aw0m8.js"
+10:"/_next/static/chunks/26l326l76kqf9.js"
+11:"/_next/static/chunks/3ry2jnp0gt3cy.js"
+12:"/_next/static/chunks/0wn7m2yuwil5b.js"
+13:"/_next/static/chunks/169y75x-ucclx.js"
+14:I[11951,["$f","$10","$11","$12","$13"],"default"]
+18:"/_next/static/chunks/3_vh8g633fn2k.js"
+19:"/_next/static/chunks/1en27y5a60uvu.js"
+1a:"/_next/static/chunks/0cp-n50mj8fc-.js"
+1b:"/_next/static/chunks/3m_q6bu_-ljig.js"
+1c:I[48396,["$f","$10","$11","$12","$13","$18","$19","$1a","$1b"],"Article"]
+24:"ViewportBoundary"
+25:I[97367,["$2"],"$24"]
+26:"MetadataBoundary"
+27:I[97367,["$2"],"$26"]
+28:"$Sreact.suspense"
+29:I[27201,["$2"],"IconMark"]
+:HL["/_next/static/chunks/2kio3uzn7rvh5.css","style"]
+6:X
+6:C
+7:X
+1d:T3687,<h2 id="repository-installation">Cài đặt từ kho gói</h2>
+<p>Bạn có thể nhận bản cập nhật qua trình quản lý gói bằng cách sử dụng kho APT hoặc DNF chính thức.
+Các lệnh dưới đây cài đặt bản ổn định. Để nhận bản cập nhật từ nhánh khác, hãy thay <code>sing-box</code> trong lệnh cài đặt cuối cùng bằng tên gói tương ứng.</p>
+<table>
+<thead>
+<tr><th>Tên gói</th><th>Bản phát hành</th></tr>
+</thead>
+<tbody>
+<tr><td><code>sing-box</code></td><td>Các bản ổn định từ nhánh <code>stable</code></td></tr>
+<tr><td><code>sing-box-testing</code></td><td>Các bản phát triển từ nhánh <code>testing</code>, bao gồm bản alpha, bản beta và bản ứng viên phát hành</td></tr>
+<tr><td><code>sing-box-beta</code></td><td>Các bản tiền phát hành từ nhánh <code>stable</code></td></tr>
+<tr><td><code>sing-box-oldstable</code></td><td>Các bản phát hành từ nhánh ổn định trước đó (<code>oldstable</code>), nếu có</td></tr>
+</tbody>
+</table>
+<section>
+<section data-tab="Debian / APT">
+<p>Nếu hệ thống chưa có <code>systemd-sysusers</code>, hãy cài đặt <code>systemd-standalone-sysusers</code> trước khi cài đặt sing-box 1.14.</p>
+<pre><code class="language-bash">sudo apt-get update &amp;&amp;
+sudo apt-get install ca-certificates curl &amp;&amp;
+sudo install -d -m 0755 /etc/apt/keyrings &amp;&amp;
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &amp;&amp;
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &amp;&amp;
+sudo tee /etc/apt/sources.list.d/sagernet.sources &gt;/dev/null &lt;&lt;'EOF_APT' &amp;&amp;
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &amp;&amp;
+sudo apt-get install sing-box
+</code></pre>
+</section>
+<section data-tab="Red Hat / DNF 5">
+<pre><code class="language-bash">sudo dnf install dnf5-plugins &amp;&amp;
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &amp;&amp;
+sudo dnf install sing-box
+</code></pre>
+</section>
+<section data-tab="Red Hat / DNF 4">
+<pre><code class="language-bash">sudo dnf install dnf-plugins-core &amp;&amp;
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &amp;&amp;
+sudo dnf install sing-box
+</code></pre>
+</section>
+</section>
+<aside data-type="info" data-title="">
+<p>Bạn chỉ nên cài một trong các gói trên. Để chuyển từ <code>sing-box-beta</code> sang nhánh phát triển, hãy sao lưu thư mục <code>/etc/sing-box/</code> rồi chạy lệnh phù hợp với hệ thống của bạn.</p>
+<ul>
+<li>APT – <code>sudo apt-get update &amp;&amp; sudo apt-get remove sing-box-beta &amp;&amp; sudo apt-get install sing-box-testing</code></li>
+<li>DNF – <code>sudo dnf swap sing-box-beta sing-box-testing</code></li>
+</ul>
+<p>Khi dùng APT, hãy tránh dùng <code>purge</code> và chọn giữ lại tệp cấu hình hiện có nếu được hỏi.
+Sau khi chuyển nhánh, hãy kiểm tra <code>/etc/sing-box/config.json</code>. Nếu dịch vụ đang chạy trước khi chuyển, hãy khởi động lại dịch vụ bằng lệnh <code>sudo systemctl restart sing-box</code>.</p>
+</aside>
+<h2 id="manual-installation">Cài đặt thủ công</h2>
+<p><a href="https://sing-box.app/install.sh">Tập lệnh cài đặt</a> tải gói từ <a href="https://github.com/SagerNet/sing-box/releases">GitHub Releases</a> rồi cài đặt mà không thêm kho gói vào hệ thống.
+Tập lệnh hỗ trợ các bản phân phối dựa trên Debian hoặc sử dụng RPM, Arch Linux, Alpine Linux và OpenWrt (<code>opkg</code> hoặc <code>apk</code>).
+Nếu không có <code>sudo</code>, hãy chạy tập lệnh với quyền root.</p>
+<p>Hãy chạy lệnh sau để cài đặt bản ổn định mới nhất.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh
+</code></pre>
+<p>Tùy chọn <code>--beta</code> chọn mục đầu tiên trong danh sách bản phát hành trên GitHub. Đó có thể là bản ổn định hoặc bản tiền phát hành từ bất kỳ nhánh nào.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+</code></pre>
+<p>Để cài đặt một phiên bản cụ thể, hãy nhập số phiên bản và bỏ chữ <code>v</code> ở đầu. Thay <code>1.14.9</code> trong ví dụ bằng số phiên bản bạn muốn.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+</code></pre>
+<h2 id="managed-installation">Cài đặt qua trình quản lý gói</h2>
+<section>
+<section data-tab="Linux">
+<table>
+<thead>
+<tr><th>Trình quản lý gói</th><th>Nền tảng</th><th>Lệnh</th><th>Phiên bản</th></tr>
+</thead>
+<tbody>
+<tr><td>pacman</td><td>Arch Linux</td><td><code>sudo pacman -S sing-box</code></td><td><a href="https://archlinux.org/packages/extra/x86_64/sing-box/"><img src="https://repology.org/badge/version-for-repo/arch/sing-box.svg" alt="Arch Linux" /></a></td></tr>
+<tr><td>Nix</td><td>NixOS</td><td><code>nix-env -iA nixos.sing-box</code></td><td><a href="https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix"><img src="https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg" alt="nixpkgs" /></a></td></tr>
+<tr><td>Homebrew</td><td>Linux</td><td><code>brew install sing-box</code></td><td><a href="https://formulae.brew.sh/formula/sing-box"><img src="https://repology.org/badge/version-for-repo/homebrew/sing-box.svg" alt="Homebrew" /></a></td></tr>
+<tr><td>apk</td><td>Alpine Linux</td><td><code>apk add sing-box</code></td><td><a href="https://pkgs.alpinelinux.org/packages?name=sing-box"><img src="https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg" alt="Alpine Linux" /></a></td></tr>
+<tr><td>oma</td><td>AOSC OS</td><td><code>oma install sing-box</code></td><td><a href="https://packages.aosc.io/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/aosc/sing-box.svg" alt="AOSC OS" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="macOS">
+<table>
+<thead>
+<tr><th>Trình quản lý gói</th><th>Lệnh</th><th>Phiên bản</th></tr>
+</thead>
+<tbody>
+<tr><td>Homebrew</td><td><code>brew install sing-box</code></td><td><a href="https://formulae.brew.sh/formula/sing-box"><img src="https://repology.org/badge/version-for-repo/homebrew/sing-box.svg" alt="Homebrew" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="Windows">
+<table>
+<thead>
+<tr><th>Trình quản lý gói</th><th>Lệnh</th><th>Phiên bản</th></tr>
+</thead>
+<tbody>
+<tr><td>Scoop</td><td><code>scoop install sing-box</code></td><td><a href="https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json"><img src="https://repology.org/badge/version-for-repo/scoop/sing-box.svg" alt="Scoop" /></a></td></tr>
+<tr><td>WinGet</td><td><code>winget install --id SagerNet.sing-box --exact</code></td><td><a href="https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box"><img src="https://img.shields.io/winget/v/SagerNet.sing-box.svg" alt="WinGet" /></a></td></tr>
+<tr><td>Chocolatey</td><td><code>choco install sing-box</code></td><td><a href="https://community.chocolatey.org/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg" alt="Chocolatey" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="Android">
+<table>
+<thead>
+<tr><th>Trình quản lý gói</th><th>Lệnh</th><th>Phiên bản</th></tr>
+</thead>
+<tbody>
+<tr><td>Termux</td><td><code>pkg install sing-box</code></td><td><a href="https://github.com/termux/termux-packages/tree/master/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/termux/sing-box.svg" alt="Termux" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="FreeBSD">
+<table>
+<thead>
+<tr><th>Trình quản lý gói</th><th>Lệnh</th><th>Phiên bản</th></tr>
+</thead>
+<tbody>
+<tr><td>pkg</td><td><code>pkg install sing-box</code></td><td><a href="https://www.freshports.org/net/sing-box/"><img src="https://repology.org/badge/version-for-repo/freebsd/sing-box.svg" alt="FreeBSD" /></a></td></tr>
+</tbody>
+</table>
+</section>
+</section>
+<h2 id="problematic-sources">Nguồn có vấn đề</h2>
+<p>Chạy <code>sing-box version</code> để kiểm tra phiên bản đã cài đặt, bộ công cụ Go và các thẻ biên dịch.
+Nếu gặp vấn đề liên quan đến việc đóng gói, hãy báo cho người bảo trì gói tương ứng.</p>
+<table>
+<thead>
+<tr><th>Nguồn</th><th>Khác biệt so với bản phát hành chính thức</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://pkgs.alpinelinux.org/packages?name=sing-box">Alpine Linux</a></td><td>Không bao gồm outbound NaiveProxy, CCM và OCM.</td></tr>
+<tr><td><a href="https://github.com/termux/termux-packages/tree/master/packages/sing-box">Termux</a></td><td>Không bao gồm một số tính năng như ACME và Tailscale.</td></tr>
+<tr><td><a href="https://www.freshports.org/net/sing-box/">FreeBSD ports</a></td><td>Theo mặc định, chỉ bật <code>with_quic</code> và <code>with_utls</code>.</td></tr>
+<tr><td><a href="https://community.chocolatey.org/packages/sing-box">Chocolatey</a></td><td>Có thể chưa cập nhật lên bản ổn định mới nhất.</td></tr>
+</tbody>
+</table>
+<p>Người bảo trì gói nên sử dụng bản ổn định mới nhất, phiên bản Go còn được hỗ trợ, tệp <code>release/DEFAULT_BUILD_TAGS*</code> phù hợp với nền tảng đích và tệp <code>release/LDFLAGS</code>.
+Việc thay đổi thẻ biên dịch có thể vô hiệu hóa một số tính năng hoặc làm giảm hiệu năng. Xem <a href="/vi/docs/installation/build-from-source/">Biên dịch từ mã nguồn</a>.</p>
+<h2 id="service-management">Quản lý dịch vụ</h2>
+<p>Các gói Linux chính thức có sẵn cấu hình mẫu tại <code>/etc/sing-box/config.json</code>.
+Hãy thay cấu hình mẫu bằng cấu hình của bạn trước khi khởi động dịch vụ.</p>
+<section>
+<section data-tab="systemd">
+<p>Dịch vụ <a href="https://systemd.io/">systemd</a> mặc định nạp tất cả các tệp <code>.json</code> trong thư mục <code>/etc/sing-box/</code>.
+Để chạy nhiều tiến trình dịch vụ độc lập, hãy dùng đơn vị mẫu của systemd. Ví dụ, <code>sing-box@home</code> chỉ nạp tệp <code>/etc/sing-box/home.json</code>.</p>
+<table>
+<thead>
+<tr><th>Thao tác</th><th>Lệnh</th></tr>
+</thead>
+<tbody>
+<tr><td>Kiểm tra cấu hình</td><td><code>sudo sing-box check -C /etc/sing-box</code></td></tr>
+<tr><td>Bật tự động khởi động cùng hệ thống</td><td><code>sudo systemctl enable sing-box</code></td></tr>
+<tr><td>Tắt tự động khởi động cùng hệ thống</td><td><code>sudo systemctl disable sing-box</code></td></tr>
+<tr><td>Khởi động</td><td><code>sudo systemctl start sing-box</code></td></tr>
+<tr><td>Dừng</td><td><code>sudo systemctl stop sing-box</code></td></tr>
+<tr><td>Tải lại cấu hình</td><td><code>sudo systemctl reload sing-box</code></td></tr>
+<tr><td>Khởi động lại</td><td><code>sudo systemctl restart sing-box</code></td></tr>
+<tr><td>Xem trạng thái</td><td><code>sudo systemctl status sing-box</code></td></tr>
+<tr><td>Xem nhật ký</td><td><code>sudo journalctl -u sing-box --output cat -e</code></td></tr>
+<tr><td>Theo dõi nhật ký</td><td><code>sudo journalctl -u sing-box --output cat -f</code></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="OpenRC">
+<p>Trên Alpine Linux, <a href="https://github.com/OpenRC/openrc">OpenRC</a> mặc định nạp cấu hình từ <code>/etc/sing-box/</code>.
+Để dùng tệp hoặc thư mục khác, hãy đặt giá trị cho <code>SINGBOX_CONFIG</code> trong <code>/etc/conf.d/sing-box</code>.</p>
+<table>
+<thead>
+<tr><th>Thao tác</th><th>Lệnh</th></tr>
+</thead>
+<tbody>
+<tr><td>Kiểm tra cấu hình</td><td><code>rc-service sing-box checkconfig</code></td></tr>
+<tr><td>Bật tự động khởi động cùng hệ thống</td><td><code>rc-update add sing-box default</code></td></tr>
+<tr><td>Tắt tự động khởi động cùng hệ thống</td><td><code>rc-update del sing-box default</code></td></tr>
+<tr><td>Khởi động</td><td><code>rc-service sing-box start</code></td></tr>
+<tr><td>Dừng</td><td><code>rc-service sing-box stop</code></td></tr>
+<tr><td>Tải lại cấu hình</td><td><code>rc-service sing-box reload</code></td></tr>
+<tr><td>Khởi động lại</td><td><code>rc-service sing-box restart</code></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="OpenWrt">
+<p>Trên <a href="https://openwrt.org/docs/guide-developer/procd-init-scripts">OpenWrt</a>, bạn có thể điều khiển dịch vụ qua tệp <code>/etc/config/sing-box</code>.
+Bạn phải đặt <code>enabled</code> thành <code>1</code>. Giá trị mặc định của <code>conffile</code> là <code>/etc/sing-box/config.json</code>.</p>
+<table>
+<thead>
+<tr><th>Thao tác</th><th>Lệnh</th></tr>
+</thead>
+<tbody>
+<tr><td>Bật tự động khởi động cùng hệ thống</td><td><code>/etc/init.d/sing-box enable</code></td></tr>
+<tr><td>Tắt tự động khởi động cùng hệ thống</td><td><code>/etc/init.d/sing-box disable</code></td></tr>
+<tr><td>Khởi động</td><td><code>/etc/init.d/sing-box start</code></td></tr>
+<tr><td>Dừng</td><td><code>/etc/init.d/sing-box stop</code></td></tr>
+<tr><td>Khởi động lại</td><td><code>/etc/init.d/sing-box restart</code></td></tr>
+<tr><td>Xem nhật ký</td><td><code>logread -e sing-box</code></td></tr>
+<tr><td>Theo dõi nhật ký</td><td><code>logread -f -e sing-box</code></td></tr>
+</tbody>
+</table>
+</section>
+</section>
+17:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L1c",null,{"lang":"vi","slug":"$c:0:1:d:r:props:children:1:props:serverProvidedParams:params:slug","article":{"title":"Trình quản lý gói","html":"$1d"}}],["$L1e","$L1f","$L20","$L21"],"$L22"]}],"p":"$@23","v":null,"s":"$7"}}]]
+c:[["children",{"s":{"n":"slug","t":"oc","k":"installation/package-manager","s":[]},"h":96,"d":{"r":["$","$1","c",{"children":[[["$","script","script-0",{"src":"/_next/static/chunks/05kaudz7aw0m8.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/26l326l76kqf9.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/3ry2jnp0gt3cy.js","async":true}],["$","script","script-3",{"src":"/_next/static/chunks/0wn7m2yuwil5b.js","async":true}],["$","script","script-4",{"src":"/_next/static/chunks/169y75x-ucclx.js","async":true}]],["$","$Le",null,{"Component":"$14","slots":{"children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]},"serverProvidedParams":{"params":{"lang":"vi","slug":["installation","package-manager"]},"promises":["$@15"]}}]]}],"p":"$@16","v":null,"s":"$7"},"c":"$Q17"}]]
+a:[["children",{"s":"docs","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$6","s":"$7"},"c":"$Qc"}]]
+8:[["children",{"s":{"n":"lang","t":"d","k":"vi","s":["api","llms-full.txt","llms.txt"]},"h":112,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2kio3uzn7rvh5.css","precedence":"next"}]],["$","html",null,{"lang":"vi","dir":"ltr","suppressHydrationWarning":true,"children":["$","body",null,{"className":"flex flex-col min-h-screen","children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]}]}]]}],"p":"$@9","v":null,"s":"$7"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]]}],"p":"$@5","v":"$6","s":"$7"},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L25",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L27",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$28",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Trình quản lý gói · sing-box"}],["$","link","1",{"rel":"canonical","href":"https://sing-box.sagernet.org/vi/docs/installation/package-manager/"}],["$","link","2",{"rel":"icon","href":"/icon.svg"}],["$","$L29","3",{}]]}]}],null]}],null]}],"p":"$@2a","v":null,"s":"$7"}},"u":"$@2b","b":"E8mZqbem-TQUzHwZQ08do"}
+2c:I[97367,["$2"],"OutletBoundary"]
+15:"$c:0:1:d:r:props:children:1:props:serverProvidedParams:params"
+1e:["$","script","script-0",{"src":"/_next/static/chunks/3_vh8g633fn2k.js","async":true}]
+1f:["$","script","script-1",{"src":"/_next/static/chunks/1en27y5a60uvu.js","async":true}]
+20:["$","script","script-2",{"src":"/_next/static/chunks/0cp-n50mj8fc-.js","async":true}]
+21:["$","script","script-3",{"src":"/_next/static/chunks/3m_q6bu_-ljig.js","async":true}]
+22:["$","$L2c",null,{"children":["$","$28",null,{"name":"Next.MetadataOutlet","children":"$@2d"}]}]
+7:300
+2d:null
+2b:true
+7:C
+b:"$undefined"
+9:"$undefined"
+5:"$undefined"
+2a:"$undefined"
+16:"$undefined"
+23:"$undefined"

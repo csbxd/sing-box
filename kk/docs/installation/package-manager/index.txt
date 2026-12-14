@@ -1,0 +1,244 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/0a4b92i8jmkt_.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+a:"ClientSegmentRoot"
+b:I[92825,["$2"],"$a"]
+c:"/_next/static/chunks/05kaudz7aw0m8.js"
+d:"/_next/static/chunks/26l326l76kqf9.js"
+e:"/_next/static/chunks/3ry2jnp0gt3cy.js"
+f:"/_next/static/chunks/0wn7m2yuwil5b.js"
+10:"/_next/static/chunks/169y75x-ucclx.js"
+11:I[11951,["$c","$d","$e","$f","$10"],"default"]
+15:I[97367,["$2"],"OutletBoundary"]
+16:"$Sreact.suspense"
+18:"ViewportBoundary"
+19:I[97367,["$2"],"$18"]
+1b:"MetadataBoundary"
+1c:I[97367,["$2"],"$1b"]
+1e:I[68027,[],"default",1]
+:HL["/_next/static/chunks/2kio3uzn7rvh5.css","style"]
+5:X
+13:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$L14",[["$","script","script-0",{"src":"/_next/static/chunks/3_vh8g633fn2k.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/1en27y5a60uvu.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/0cp-n50mj8fc-.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/_next/static/chunks/3m_q6bu_-ljig.js","async":true,"nonce":"$undefined"}]],["$","$L15",null,{"children":["$","$16",null,{"name":"Next.MetadataOutlet","children":"$@17"}]}]]}],"p":false,"v":null}}]]
+9:[["children",{"s":{"n":"slug","t":"oc","k":"installation/package-manager","s":[]},"h":512,"d":{"r":["$","$1","c",{"children":[[["$","script","script-0",{"src":"/_next/static/chunks/05kaudz7aw0m8.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/_next/static/chunks/26l326l76kqf9.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/_next/static/chunks/3ry2jnp0gt3cy.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/_next/static/chunks/0wn7m2yuwil5b.js","async":true,"nonce":"$undefined"}],["$","script","script-4",{"src":"/_next/static/chunks/169y75x-ucclx.js","async":true,"nonce":"$undefined"}]],["$","$Lb",null,{"Component":"$11","slots":{"children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]},"serverProvidedParams":{"params":{"lang":"kk","slug":["installation","package-manager"]},"promises":["$@12"]}}]]}],"p":false,"v":null},"c":"$Q13"}]]
+8:[["children",{"s":"docs","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$5"},"c":"$Q9"}]]
+6:[["children",{"s":{"n":"lang","t":"d","k":"kk","s":["api","llms-full.txt","llms.txt"]},"h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2kio3uzn7rvh5.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],"$L7"]}],"p":false,"v":null},"c":"$Q8"}]]
+0:{"P":null,"c":["","kk","docs","installation","package-manager",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$5"},"c":"$Q6"},"h":{"r":["$","$1","h",{"children":[null,["$","$L19",null,{"children":"$L1a"}],["$","$L1c",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$16",null,{"name":"Next.Metadata","children":"$L1d"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$1e",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"E8mZqbem-TQUzHwZQ08do"}
+5:C
+12:"$9:0:1:d:r:props:children:1:props:serverProvidedParams:params"
+7:["$","html",null,{"lang":"kk","dir":"ltr","suppressHydrationWarning":true,"children":["$","body",null,{"className":"flex flex-col min-h-screen","children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]}]}]
+1f:"/_next/static/chunks/3_vh8g633fn2k.js"
+20:"/_next/static/chunks/1en27y5a60uvu.js"
+21:"/_next/static/chunks/0cp-n50mj8fc-.js"
+22:"/_next/static/chunks/3m_q6bu_-ljig.js"
+23:I[48396,["$c","$d","$e","$f","$10","$1f","$20","$21","$22"],"Article"]
+24:T3f5b,<h2 id="repository-installation">Репозиторий арқылы орнату</h2>
+<p>Жаңартуларды пакет менеджері арқылы алу үшін ресми APT немесе DNF репозиторийін пайдаланыңыз.
+Төмендегі пәрмендер тұрақты нұсқаны орнатады. Жаңартуларды басқа тармақтан алу үшін соңғы орнату пәрменіндегі <code>sing-box</code> атауын тиісті пакеттің атауымен ауыстырыңыз.</p>
+<table>
+<thead>
+<tr><th>Пакет</th><th>Шығарылымдар</th></tr>
+</thead>
+<tbody>
+<tr><td><code>sing-box</code></td><td><code>stable</code> тармағындағы тұрақты шығарылымдар</td></tr>
+<tr><td><code>sing-box-testing</code></td><td><code>testing</code> әзірлеу тармағындағы шығарылымдар, соның ішінде альфа, бета және шығарылымға үміткер нұсқалар</td></tr>
+<tr><td><code>sing-box-beta</code></td><td><code>stable</code> тармағындағы алдын ала шығарылымдар</td></tr>
+<tr><td><code>sing-box-oldstable</code></td><td>Алдыңғы тұрақты тармақтың (<code>oldstable</code>) шығарылымдары (бар болса)</td></tr>
+</tbody>
+</table>
+<section>
+<section data-tab="Debian / APT">
+<p>Жүйеде <code>systemd-sysusers</code> болмаса, sing-box 1.14 нұсқасын орнатпас бұрын <code>systemd-standalone-sysusers</code> пакетін орнатыңыз.</p>
+<pre><code class="language-bash">sudo apt-get update &amp;&amp;
+sudo apt-get install ca-certificates curl &amp;&amp;
+sudo install -d -m 0755 /etc/apt/keyrings &amp;&amp;
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &amp;&amp;
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &amp;&amp;
+sudo tee /etc/apt/sources.list.d/sagernet.sources &gt;/dev/null &lt;&lt;'EOF_APT' &amp;&amp;
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &amp;&amp;
+sudo apt-get install sing-box
+</code></pre>
+</section>
+<section data-tab="Red Hat / DNF 5">
+<pre><code class="language-bash">sudo dnf install dnf5-plugins &amp;&amp;
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &amp;&amp;
+sudo dnf install sing-box
+</code></pre>
+</section>
+<section data-tab="Red Hat / DNF 4">
+<pre><code class="language-bash">sudo dnf install dnf-plugins-core &amp;&amp;
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &amp;&amp;
+sudo dnf install sing-box
+</code></pre>
+</section>
+</section>
+<aside data-type="info" data-title="">
+<p>Осы пакеттердің біреуін ғана орнатыңыз. <code>sing-box-beta</code> пакетінен әзірлеу тармағына ауысу үшін <code>/etc/sing-box/</code> каталогының сақтық көшірмесін жасап, жүйеңізге сәйкес пәрменді орындаңыз.</p>
+<ul>
+<li>APT — <code>sudo apt-get update &amp;&amp; sudo apt-get remove sing-box-beta &amp;&amp; sudo apt-get install sing-box-testing</code></li>
+<li>DNF — <code>sudo dnf swap sing-box-beta sing-box-testing</code></li>
+</ul>
+<p>APT пайдалансаңыз, <code>purge</code> пәрменін қолданбаңыз. Сұрау шықса, қолданыстағы конфигурация файлын сақтаңыз.
+Ауысқаннан кейін <code>/etc/sing-box/config.json</code> файлын тексеріңіз. Қызмет жұмыс істеп тұрған болса, оны <code>sudo systemctl restart sing-box</code> пәрменімен қайта іске қосыңыз.</p>
+</aside>
+<h2 id="manual-installation">Қолмен орнату</h2>
+<p><a href="https://sing-box.app/install.sh">Орнату скрипті</a> пакетті <a href="https://github.com/SagerNet/sing-box/releases">GitHub Releases</a> бөлімінен жүктеп алып, репозиторий қоспай орнатады.
+Скрипт Debian негізіндегі және RPM пакеттерін пайдаланатын дистрибутивтерді, сондай-ақ Arch Linux, Alpine Linux және OpenWrt (<code>opkg</code> немесе <code>apk</code>) жүйелерін қолдайды.
+<code>sudo</code> қолжетімсіз болса, скриптті root пайдаланушысының атынан іске қосыңыз.</p>
+<p>Ең соңғы тұрақты нұсқаны орнату үшін төмендегі пәрменді орындаңыз.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh
+</code></pre>
+<p><code>--beta</code> параметрі берілсе, скрипт GitHub сайтындағы шығарылымдар тізімінің бірінші жазбасын таңдайды. Бұл кез келген тармақтың тұрақты немесе алдын ала шығарылымы болуы мүмкін.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+</code></pre>
+<p>Нақты бір нұсқаны орнату үшін нұсқа нөмірін басындағы <code>v</code> әрпінсіз көрсетіңіз. <code>1.14.9</code> орнына қажетті нұсқаның нөмірін жазыңыз.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+</code></pre>
+<h2 id="managed-installation">Басқарылатын орнату</h2>
+<section>
+<section data-tab="Linux">
+<table>
+<thead>
+<tr><th>Пакет менеджері</th><th>Платформа</th><th>Пәрмен</th><th>Нұсқа</th></tr>
+</thead>
+<tbody>
+<tr><td>pacman</td><td>Arch Linux</td><td><code>sudo pacman -S sing-box</code></td><td><a href="https://archlinux.org/packages/extra/x86_64/sing-box/"><img src="https://repology.org/badge/version-for-repo/arch/sing-box.svg" alt="Arch Linux" /></a></td></tr>
+<tr><td>Nix</td><td>NixOS</td><td><code>nix-env -iA nixos.sing-box</code></td><td><a href="https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix"><img src="https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg" alt="nixpkgs" /></a></td></tr>
+<tr><td>Homebrew</td><td>Linux</td><td><code>brew install sing-box</code></td><td><a href="https://formulae.brew.sh/formula/sing-box"><img src="https://repology.org/badge/version-for-repo/homebrew/sing-box.svg" alt="Homebrew" /></a></td></tr>
+<tr><td>apk</td><td>Alpine Linux</td><td><code>apk add sing-box</code></td><td><a href="https://pkgs.alpinelinux.org/packages?name=sing-box"><img src="https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg" alt="Alpine Linux" /></a></td></tr>
+<tr><td>oma</td><td>AOSC OS</td><td><code>oma install sing-box</code></td><td><a href="https://packages.aosc.io/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/aosc/sing-box.svg" alt="AOSC OS" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="macOS">
+<table>
+<thead>
+<tr><th>Пакет менеджері</th><th>Пәрмен</th><th>Нұсқа</th></tr>
+</thead>
+<tbody>
+<tr><td>Homebrew</td><td><code>brew install sing-box</code></td><td><a href="https://formulae.brew.sh/formula/sing-box"><img src="https://repology.org/badge/version-for-repo/homebrew/sing-box.svg" alt="Homebrew" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="Windows">
+<table>
+<thead>
+<tr><th>Пакет менеджері</th><th>Пәрмен</th><th>Нұсқа</th></tr>
+</thead>
+<tbody>
+<tr><td>Scoop</td><td><code>scoop install sing-box</code></td><td><a href="https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json"><img src="https://repology.org/badge/version-for-repo/scoop/sing-box.svg" alt="Scoop" /></a></td></tr>
+<tr><td>WinGet</td><td><code>winget install --id SagerNet.sing-box --exact</code></td><td><a href="https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box"><img src="https://img.shields.io/winget/v/SagerNet.sing-box.svg" alt="WinGet" /></a></td></tr>
+<tr><td>Chocolatey</td><td><code>choco install sing-box</code></td><td><a href="https://community.chocolatey.org/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg" alt="Chocolatey" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="Android">
+<table>
+<thead>
+<tr><th>Пакет менеджері</th><th>Пәрмен</th><th>Нұсқа</th></tr>
+</thead>
+<tbody>
+<tr><td>Termux</td><td><code>pkg install sing-box</code></td><td><a href="https://github.com/termux/termux-packages/tree/master/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/termux/sing-box.svg" alt="Termux" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="FreeBSD">
+<table>
+<thead>
+<tr><th>Пакет менеджері</th><th>Пәрмен</th><th>Нұсқа</th></tr>
+</thead>
+<tbody>
+<tr><td>pkg</td><td><code>pkg install sing-box</code></td><td><a href="https://www.freshports.org/net/sing-box/"><img src="https://repology.org/badge/version-for-repo/freebsd/sing-box.svg" alt="FreeBSD" /></a></td></tr>
+</tbody>
+</table>
+</section>
+</section>
+<h2 id="problematic-sources">Мәселелі дереккөздер</h2>
+<p>Орнатылған нұсқаны, Go құралдар жинағын және құрастыру тегтерін тексеру үшін <code>sing-box version</code> пәрменін орындаңыз.
+Пакет дайындауға қатысты мәселелер туралы сол пакетті қолдап отыратын әзірлеушілерге хабарлаңыз.</p>
+<table>
+<thead>
+<tr><th>Дереккөз</th><th>Ресми шығарылымдардан айырмашылығы</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://pkgs.alpinelinux.org/packages?name=sing-box">Alpine Linux</a></td><td>NaiveProxy шығыс қосылымын, CCM және OCM қызметтерін қолдамайды.</td></tr>
+<tr><td><a href="https://github.com/termux/termux-packages/tree/master/packages/sing-box">Termux</a></td><td>ACME және Tailscale сияқты кейбір мүмкіндіктер жоқ.</td></tr>
+<tr><td><a href="https://www.freshports.org/net/sing-box/">FreeBSD порттары</a></td><td>Әдепкі бойынша тек <code>with_quic</code> және <code>with_utls</code> қосылған.</td></tr>
+<tr><td><a href="https://community.chocolatey.org/packages/sing-box">Chocolatey</a></td><td>Пакет нұсқасы соңғы тұрақты шығарылымнан ескі болуы мүмкін.</td></tr>
+</tbody>
+</table>
+<p>Пакет дайындаушылар sing-box бағдарламасының соңғы тұрақты шығарылымын, Go тілінің қолдау көрсетілетін нұсқасын, тиісті <code>release/DEFAULT_BUILD_TAGS*</code> файлын және <code>release/LDFLAGS</code> файлын пайдалануы керек.
+Құрастыру тегтерін өзгертсеңіз, кейбір мүмкіндіктер өшуі немесе өнімділік төмендеуі мүмкін. <a href="/kk/docs/installation/build-from-source/">Бастапқы кодтан құрастыру</a> бөлімін қараңыз.</p>
+<h2 id="service-management">Қызметті басқару</h2>
+<p>Linux жүйесіне арналған ресми пакеттердегі <code>/etc/sing-box/config.json</code> файлында конфигурация үлгісі берілген.
+Қызметті іске қоспас бұрын үлгіні өз конфигурацияңызбен ауыстырыңыз.</p>
+<section>
+<section data-tab="systemd">
+<p>Әдепкі <a href="https://systemd.io/">systemd</a> қызметі <code>.json</code> кеңейтімі бар барлық файлды <code>/etc/sing-box/</code> каталогынан жүктейді.
+Бөлек даналарды іске қосу үшін қызмет үлгісін пайдаланыңыз. Мысалы, <code>sing-box@home</code> тек <code>/etc/sing-box/home.json</code> файлын жүктейді.</p>
+<table>
+<thead>
+<tr><th>Әрекет</th><th>Пәрмен</th></tr>
+</thead>
+<tbody>
+<tr><td>Конфигурацияны тексеру</td><td><code>sudo sing-box check -C /etc/sing-box</code></td></tr>
+<tr><td>Автоматты іске қосуды қосу</td><td><code>sudo systemctl enable sing-box</code></td></tr>
+<tr><td>Автоматты іске қосуды өшіру</td><td><code>sudo systemctl disable sing-box</code></td></tr>
+<tr><td>Іске қосу</td><td><code>sudo systemctl start sing-box</code></td></tr>
+<tr><td>Тоқтату</td><td><code>sudo systemctl stop sing-box</code></td></tr>
+<tr><td>Конфигурацияны қайта жүктеу</td><td><code>sudo systemctl reload sing-box</code></td></tr>
+<tr><td>Қайта іске қосу</td><td><code>sudo systemctl restart sing-box</code></td></tr>
+<tr><td>Күйін тексеру</td><td><code>sudo systemctl status sing-box</code></td></tr>
+<tr><td>Журналды қарау</td><td><code>sudo journalctl -u sing-box --output cat -e</code></td></tr>
+<tr><td>Журналды бақылау</td><td><code>sudo journalctl -u sing-box --output cat -f</code></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="OpenRC">
+<p>Alpine Linux жүйесінде <a href="https://github.com/OpenRC/openrc">OpenRC</a> әдепкі бойынша конфигурацияны <code>/etc/sing-box/</code> каталогынан жүктейді.
+Басқа файлды немесе каталогты пайдалану үшін <code>SINGBOX_CONFIG</code> айнымалысының мәнін <code>/etc/conf.d/sing-box</code> файлында көрсетіңіз.</p>
+<table>
+<thead>
+<tr><th>Әрекет</th><th>Пәрмен</th></tr>
+</thead>
+<tbody>
+<tr><td>Конфигурацияны тексеру</td><td><code>rc-service sing-box checkconfig</code></td></tr>
+<tr><td>Автоматты іске қосуды қосу</td><td><code>rc-update add sing-box default</code></td></tr>
+<tr><td>Автоматты іске қосуды өшіру</td><td><code>rc-update del sing-box default</code></td></tr>
+<tr><td>Іске қосу</td><td><code>rc-service sing-box start</code></td></tr>
+<tr><td>Тоқтату</td><td><code>rc-service sing-box stop</code></td></tr>
+<tr><td>Конфигурацияны қайта жүктеу</td><td><code>rc-service sing-box reload</code></td></tr>
+<tr><td>Қайта іске қосу</td><td><code>rc-service sing-box restart</code></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="OpenWrt">
+<p><a href="https://openwrt.org/docs/guide-developer/procd-init-scripts">OpenWrt</a> жүйесінде қызмет параметрлері <code>/etc/config/sing-box</code> файлында беріледі.
+<code>enabled</code> параметрінің мәні <code>1</code> болуы керек. <code>conffile</code> параметрінің әдепкі мәні – <code>/etc/sing-box/config.json</code>.</p>
+<table>
+<thead>
+<tr><th>Әрекет</th><th>Пәрмен</th></tr>
+</thead>
+<tbody>
+<tr><td>Автоматты іске қосуды қосу</td><td><code>/etc/init.d/sing-box enable</code></td></tr>
+<tr><td>Автоматты іске қосуды өшіру</td><td><code>/etc/init.d/sing-box disable</code></td></tr>
+<tr><td>Іске қосу</td><td><code>/etc/init.d/sing-box start</code></td></tr>
+<tr><td>Тоқтату</td><td><code>/etc/init.d/sing-box stop</code></td></tr>
+<tr><td>Қайта іске қосу</td><td><code>/etc/init.d/sing-box restart</code></td></tr>
+<tr><td>Журналды қарау</td><td><code>logread -e sing-box</code></td></tr>
+<tr><td>Журналды бақылау</td><td><code>logread -f -e sing-box</code></td></tr>
+</tbody>
+</table>
+</section>
+</section>
+14:["$","$L23",null,{"lang":"kk","slug":"$9:0:1:d:r:props:children:1:props:serverProvidedParams:params:slug","article":{"title":"Пакет менеджері","html":"$24"}}]
+1a:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+25:I[27201,["$2"],"IconMark"]
+17:null
+1d:[["$","title","0",{"children":"Пакет менеджері · sing-box"}],["$","link","1",{"rel":"canonical","href":"https://sing-box.sagernet.org/kk/docs/installation/package-manager/"}],["$","link","2",{"rel":"icon","href":"/icon.svg"}],["$","$L25","3",{}]]

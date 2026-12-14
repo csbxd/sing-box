@@ -1,0 +1,254 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/0a4b92i8jmkt_.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+d:"ClientSegmentRoot"
+e:I[92825,["$2"],"$d"]
+f:"/_next/static/chunks/05kaudz7aw0m8.js"
+10:"/_next/static/chunks/26l326l76kqf9.js"
+11:"/_next/static/chunks/3ry2jnp0gt3cy.js"
+12:"/_next/static/chunks/0wn7m2yuwil5b.js"
+13:"/_next/static/chunks/169y75x-ucclx.js"
+14:I[11951,["$f","$10","$11","$12","$13"],"default"]
+18:"/_next/static/chunks/3_vh8g633fn2k.js"
+19:"/_next/static/chunks/1en27y5a60uvu.js"
+1a:"/_next/static/chunks/0cp-n50mj8fc-.js"
+1b:"/_next/static/chunks/3m_q6bu_-ljig.js"
+1c:I[48396,["$f","$10","$11","$12","$13","$18","$19","$1a","$1b"],"Article"]
+24:"ViewportBoundary"
+25:I[97367,["$2"],"$24"]
+26:"MetadataBoundary"
+27:I[97367,["$2"],"$26"]
+28:"$Sreact.suspense"
+29:I[27201,["$2"],"IconMark"]
+:HL["/_next/static/chunks/2kio3uzn7rvh5.css","style"]
+6:X
+6:C
+7:X
+1d:T33e8,<h2 id="repository-installation">Depodan Kurulum</h2>
+<p>Güncellemeleri paket yöneticiniz aracılığıyla almak için resmî APT veya DNF deposunu kullanın.
+Aşağıdaki komutlar kararlı sürümü kurar. Başka bir dalı takip etmek için son kurulum komutunda <code>sing-box</code> yerine ilgili paketin adını yazın.</p>
+<table>
+<thead>
+<tr><th>Paket</th><th>Sürümler</th></tr>
+</thead>
+<tbody>
+<tr><td><code>sing-box</code></td><td><code>stable</code> dalındaki kararlı sürümler</td></tr>
+<tr><td><code>sing-box-testing</code></td><td><code>testing</code> dalındaki geliştirme sürümleri (alfa, beta ve sürüm adayları dâhil)</td></tr>
+<tr><td><code>sing-box-beta</code></td><td><code>stable</code> dalındaki ön sürümler</td></tr>
+<tr><td><code>sing-box-oldstable</code></td><td>Önceki kararlı dalın (<code>oldstable</code>) sürümleri (varsa)</td></tr>
+</tbody>
+</table>
+<section>
+<section data-tab="Debian / APT">
+<p>Sisteminizde <code>systemd-sysusers</code> yoksa sing-box 1.14’ü kurmadan önce <code>systemd-standalone-sysusers</code> paketini kurun.</p>
+<pre><code class="language-bash">sudo apt-get update &amp;&amp;
+sudo apt-get install ca-certificates curl &amp;&amp;
+sudo install -d -m 0755 /etc/apt/keyrings &amp;&amp;
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &amp;&amp;
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &amp;&amp;
+sudo tee /etc/apt/sources.list.d/sagernet.sources &gt;/dev/null &lt;&lt;'EOF_APT' &amp;&amp;
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &amp;&amp;
+sudo apt-get install sing-box
+</code></pre>
+</section>
+<section data-tab="Red Hat / DNF 5">
+<pre><code class="language-bash">sudo dnf install dnf5-plugins &amp;&amp;
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &amp;&amp;
+sudo dnf install sing-box
+</code></pre>
+</section>
+<section data-tab="Red Hat / DNF 4">
+<pre><code class="language-bash">sudo dnf install dnf-plugins-core &amp;&amp;
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &amp;&amp;
+sudo dnf install sing-box
+</code></pre>
+</section>
+</section>
+<aside data-type="info" data-title="">
+<p>Bu paketlerden yalnızca birini kurun. <code>sing-box-beta</code> paketinden geliştirme dalına geçmek için <code>/etc/sing-box/</code> dizinini yedekleyip sisteminize uygun komutu çalıştırın.</p>
+<ul>
+<li>APT — <code>sudo apt-get update &amp;&amp; sudo apt-get remove sing-box-beta &amp;&amp; sudo apt-get install sing-box-testing</code></li>
+<li>DNF — <code>sudo dnf swap sing-box-beta sing-box-testing</code></li>
+</ul>
+<p>APT kullanıyorsanız <code>purge</code> komutunu kullanmayın. Sorulduğunda mevcut yapılandırma dosyasını koruyun.
+Geçişten sonra <code>/etc/sing-box/config.json</code> dosyasını kontrol edin. Hizmet geçişten önce çalışıyorsa <code>sudo systemctl restart sing-box</code> komutuyla yeniden başlatın.</p>
+</aside>
+<h2 id="manual-installation">Elle Kurulum</h2>
+<p><a href="https://sing-box.app/install.sh">Kurulum betiği</a> paketi <a href="https://github.com/SagerNet/sing-box/releases">GitHub Releases</a> üzerinden indirir ve depo eklemeden kurar.
+Betik Debian tabanlı dağıtımları, RPM kullanan dağıtımları, Arch Linux, Alpine Linux ve OpenWrt sistemlerini (<code>opkg</code> veya <code>apk</code>) destekler.
+<code>sudo</code> kullanılamıyorsa betiği root olarak çalıştırın.</p>
+<p>En son kararlı sürümü kurmak için aşağıdaki komutu çalıştırın.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh
+</code></pre>
+<p><code>--beta</code> seçeneği GitHub’daki sürüm listesinin ilk kaydını seçer. Bu, herhangi bir daldaki kararlı bir sürüm veya ön sürüm olabilir.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+</code></pre>
+<p>Belirli bir sürümü kurmak için sürüm numarasını başındaki <code>v</code> harfi olmadan belirtin. <code>1.14.9</code> yerine istediğiniz sürümün numarasını yazın.</p>
+<pre><code class="language-shell">curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+</code></pre>
+<h2 id="managed-installation">Yönetilen Kurulum</h2>
+<section>
+<section data-tab="Linux">
+<table>
+<thead>
+<tr><th>Paket yöneticisi</th><th>Platform</th><th>Komut</th><th>Sürüm</th></tr>
+</thead>
+<tbody>
+<tr><td>pacman</td><td>Arch Linux</td><td><code>sudo pacman -S sing-box</code></td><td><a href="https://archlinux.org/packages/extra/x86_64/sing-box/"><img src="https://repology.org/badge/version-for-repo/arch/sing-box.svg" alt="Arch Linux" /></a></td></tr>
+<tr><td>Nix</td><td>NixOS</td><td><code>nix-env -iA nixos.sing-box</code></td><td><a href="https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix"><img src="https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg" alt="nixpkgs" /></a></td></tr>
+<tr><td>Homebrew</td><td>Linux</td><td><code>brew install sing-box</code></td><td><a href="https://formulae.brew.sh/formula/sing-box"><img src="https://repology.org/badge/version-for-repo/homebrew/sing-box.svg" alt="Homebrew" /></a></td></tr>
+<tr><td>apk</td><td>Alpine Linux</td><td><code>apk add sing-box</code></td><td><a href="https://pkgs.alpinelinux.org/packages?name=sing-box"><img src="https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg" alt="Alpine Linux" /></a></td></tr>
+<tr><td>oma</td><td>AOSC OS</td><td><code>oma install sing-box</code></td><td><a href="https://packages.aosc.io/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/aosc/sing-box.svg" alt="AOSC OS" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="macOS">
+<table>
+<thead>
+<tr><th>Paket yöneticisi</th><th>Komut</th><th>Sürüm</th></tr>
+</thead>
+<tbody>
+<tr><td>Homebrew</td><td><code>brew install sing-box</code></td><td><a href="https://formulae.brew.sh/formula/sing-box"><img src="https://repology.org/badge/version-for-repo/homebrew/sing-box.svg" alt="Homebrew" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="Windows">
+<table>
+<thead>
+<tr><th>Paket yöneticisi</th><th>Komut</th><th>Sürüm</th></tr>
+</thead>
+<tbody>
+<tr><td>Scoop</td><td><code>scoop install sing-box</code></td><td><a href="https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json"><img src="https://repology.org/badge/version-for-repo/scoop/sing-box.svg" alt="Scoop" /></a></td></tr>
+<tr><td>WinGet</td><td><code>winget install --id SagerNet.sing-box --exact</code></td><td><a href="https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box"><img src="https://img.shields.io/winget/v/SagerNet.sing-box.svg" alt="WinGet" /></a></td></tr>
+<tr><td>Chocolatey</td><td><code>choco install sing-box</code></td><td><a href="https://community.chocolatey.org/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg" alt="Chocolatey" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="Android">
+<table>
+<thead>
+<tr><th>Paket yöneticisi</th><th>Komut</th><th>Sürüm</th></tr>
+</thead>
+<tbody>
+<tr><td>Termux</td><td><code>pkg install sing-box</code></td><td><a href="https://github.com/termux/termux-packages/tree/master/packages/sing-box"><img src="https://repology.org/badge/version-for-repo/termux/sing-box.svg" alt="Termux" /></a></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="FreeBSD">
+<table>
+<thead>
+<tr><th>Paket yöneticisi</th><th>Komut</th><th>Sürüm</th></tr>
+</thead>
+<tbody>
+<tr><td>pkg</td><td><code>pkg install sing-box</code></td><td><a href="https://www.freshports.org/net/sing-box/"><img src="https://repology.org/badge/version-for-repo/freebsd/sing-box.svg" alt="FreeBSD" /></a></td></tr>
+</tbody>
+</table>
+</section>
+</section>
+<h2 id="problematic-sources">Sorunlu Kaynaklar</h2>
+<p>Kurulu sürümü, Go araç zincirini ve derleme etiketlerini kontrol etmek için <code>sing-box version</code> komutunu çalıştırın.
+Paketleme sorunlarını ilgili paketin bakımını üstlenenlere bildirin.</p>
+<table>
+<thead>
+<tr><th>Kaynak</th><th>Resmî sürümlerden farkları</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://pkgs.alpinelinux.org/packages?name=sing-box">Alpine Linux</a></td><td>NaiveProxy giden bağlantı desteği, CCM ve OCM içermez.</td></tr>
+<tr><td><a href="https://github.com/termux/termux-packages/tree/master/packages/sing-box">Termux</a></td><td>ACME ve Tailscale gibi bazı özellikleri içermez.</td></tr>
+<tr><td><a href="https://www.freshports.org/net/sing-box/">FreeBSD Ports</a></td><td>Varsayılan olarak yalnızca <code>with_quic</code> ve <code>with_utls</code> etkindir.</td></tr>
+<tr><td><a href="https://community.chocolatey.org/packages/sing-box">Chocolatey</a></td><td>En son kararlı sürümün gerisinde kalabilir.</td></tr>
+</tbody>
+</table>
+<p>Paket bakımcıları en son kararlı sürümü, desteklenen bir Go sürümünü, uygun <code>release/DEFAULT_BUILD_TAGS*</code> dosyasını ve <code>release/LDFLAGS</code> dosyasını kullanmalıdır.
+Derleme etiketlerini değiştirmek bazı özellikleri devre dışı bırakabilir veya performansı düşürebilir. Ayrıntılar için <a href="/tr/docs/installation/build-from-source/">Kaynaktan derleme</a> bölümüne bakın.</p>
+<h2 id="service-management">Hizmet Yönetimi</h2>
+<p>Resmî Linux paketlerinde <code>/etc/sing-box/config.json</code> dosyası örnek bir yapılandırma içerir.
+Hizmeti başlatmadan önce bu örneği kendi yapılandırmanızla değiştirin.</p>
+<section>
+<section data-tab="systemd">
+<p>Varsayılan <a href="https://systemd.io/">systemd</a> hizmeti <code>.json</code> uzantılı tüm dosyaları <code>/etc/sing-box/</code> dizininden yükler.
+Ayrı örnekler çalıştırmak için şablon birimini kullanın. Örneğin <code>sing-box@home</code> yalnızca <code>/etc/sing-box/home.json</code> dosyasını yükler.</p>
+<table>
+<thead>
+<tr><th>İşlem</th><th>Komut</th></tr>
+</thead>
+<tbody>
+<tr><td>Yapılandırmayı denetle</td><td><code>sudo sing-box check -C /etc/sing-box</code></td></tr>
+<tr><td>Açılışta başlatmayı etkinleştir</td><td><code>sudo systemctl enable sing-box</code></td></tr>
+<tr><td>Açılışta başlatmayı devre dışı bırak</td><td><code>sudo systemctl disable sing-box</code></td></tr>
+<tr><td>Başlat</td><td><code>sudo systemctl start sing-box</code></td></tr>
+<tr><td>Durdur</td><td><code>sudo systemctl stop sing-box</code></td></tr>
+<tr><td>Yapılandırmayı yeniden yükle</td><td><code>sudo systemctl reload sing-box</code></td></tr>
+<tr><td>Yeniden başlat</td><td><code>sudo systemctl restart sing-box</code></td></tr>
+<tr><td>Durumu göster</td><td><code>sudo systemctl status sing-box</code></td></tr>
+<tr><td>Günlükleri görüntüle</td><td><code>sudo journalctl -u sing-box --output cat -e</code></td></tr>
+<tr><td>Günlükleri takip et</td><td><code>sudo journalctl -u sing-box --output cat -f</code></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="OpenRC">
+<p>Alpine Linux’ta <a href="https://github.com/OpenRC/openrc">OpenRC</a> varsayılan olarak yapılandırmayı <code>/etc/sing-box/</code> dizininden yükler.
+Farklı bir dosya veya dizin kullanmak için <code>SINGBOX_CONFIG</code> değişkenini <code>/etc/conf.d/sing-box</code> dosyasında ayarlayın.</p>
+<table>
+<thead>
+<tr><th>İşlem</th><th>Komut</th></tr>
+</thead>
+<tbody>
+<tr><td>Yapılandırmayı denetle</td><td><code>rc-service sing-box checkconfig</code></td></tr>
+<tr><td>Açılışta başlatmayı etkinleştir</td><td><code>rc-update add sing-box default</code></td></tr>
+<tr><td>Açılışta başlatmayı devre dışı bırak</td><td><code>rc-update del sing-box default</code></td></tr>
+<tr><td>Başlat</td><td><code>rc-service sing-box start</code></td></tr>
+<tr><td>Durdur</td><td><code>rc-service sing-box stop</code></td></tr>
+<tr><td>Yapılandırmayı yeniden yükle</td><td><code>rc-service sing-box reload</code></td></tr>
+<tr><td>Yeniden başlat</td><td><code>rc-service sing-box restart</code></td></tr>
+</tbody>
+</table>
+</section>
+<section data-tab="OpenWrt">
+<p><a href="https://openwrt.org/docs/guide-developer/procd-init-scripts">OpenWrt</a> üzerinde hizmet <code>/etc/config/sing-box</code> dosyasından yönetilir.
+<code>enabled</code> seçeneğinin değeri <code>1</code> olmalıdır. <code>conffile</code> seçeneğinin varsayılan değeri <code>/etc/sing-box/config.json</code> şeklindedir.</p>
+<table>
+<thead>
+<tr><th>İşlem</th><th>Komut</th></tr>
+</thead>
+<tbody>
+<tr><td>Açılışta başlatmayı etkinleştir</td><td><code>/etc/init.d/sing-box enable</code></td></tr>
+<tr><td>Açılışta başlatmayı devre dışı bırak</td><td><code>/etc/init.d/sing-box disable</code></td></tr>
+<tr><td>Başlat</td><td><code>/etc/init.d/sing-box start</code></td></tr>
+<tr><td>Durdur</td><td><code>/etc/init.d/sing-box stop</code></td></tr>
+<tr><td>Yeniden başlat</td><td><code>/etc/init.d/sing-box restart</code></td></tr>
+<tr><td>Günlükleri görüntüle</td><td><code>logread -e sing-box</code></td></tr>
+<tr><td>Günlükleri takip et</td><td><code>logread -f -e sing-box</code></td></tr>
+</tbody>
+</table>
+</section>
+</section>
+17:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L1c",null,{"lang":"tr","slug":"$c:0:1:d:r:props:children:1:props:serverProvidedParams:params:slug","article":{"title":"Paket Yöneticisi","html":"$1d"}}],["$L1e","$L1f","$L20","$L21"],"$L22"]}],"p":"$@23","v":null,"s":"$7"}}]]
+c:[["children",{"s":{"n":"slug","t":"oc","k":"installation/package-manager","s":[]},"h":96,"d":{"r":["$","$1","c",{"children":[[["$","script","script-0",{"src":"/_next/static/chunks/05kaudz7aw0m8.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/26l326l76kqf9.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/3ry2jnp0gt3cy.js","async":true}],["$","script","script-3",{"src":"/_next/static/chunks/0wn7m2yuwil5b.js","async":true}],["$","script","script-4",{"src":"/_next/static/chunks/169y75x-ucclx.js","async":true}]],["$","$Le",null,{"Component":"$14","slots":{"children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]},"serverProvidedParams":{"params":{"lang":"tr","slug":["installation","package-manager"]},"promises":["$@15"]}}]]}],"p":"$@16","v":null,"s":"$7"},"c":"$Q17"}]]
+a:[["children",{"s":"docs","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@b","v":"$6","s":"$7"},"c":"$Qc"}]]
+8:[["children",{"s":{"n":"lang","t":"d","k":"tr","s":["api","llms-full.txt","llms.txt"]},"h":112,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2kio3uzn7rvh5.css","precedence":"next"}]],["$","html",null,{"lang":"tr","dir":"ltr","suppressHydrationWarning":true,"children":["$","body",null,{"className":"flex flex-col min-h-screen","children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]}]}]]}],"p":"$@9","v":null,"s":"$7"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]]}],"p":"$@5","v":"$6","s":"$7"},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L25",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L27",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$28",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Paket Yöneticisi · sing-box"}],["$","link","1",{"rel":"canonical","href":"https://sing-box.sagernet.org/tr/docs/installation/package-manager/"}],["$","link","2",{"rel":"icon","href":"/icon.svg"}],["$","$L29","3",{}]]}]}],null]}],null]}],"p":"$@2a","v":null,"s":"$7"}},"u":"$@2b","b":"E8mZqbem-TQUzHwZQ08do"}
+2c:I[97367,["$2"],"OutletBoundary"]
+15:"$c:0:1:d:r:props:children:1:props:serverProvidedParams:params"
+1e:["$","script","script-0",{"src":"/_next/static/chunks/3_vh8g633fn2k.js","async":true}]
+1f:["$","script","script-1",{"src":"/_next/static/chunks/1en27y5a60uvu.js","async":true}]
+20:["$","script","script-2",{"src":"/_next/static/chunks/0cp-n50mj8fc-.js","async":true}]
+21:["$","script","script-3",{"src":"/_next/static/chunks/3m_q6bu_-ljig.js","async":true}]
+22:["$","$L2c",null,{"children":["$","$28",null,{"name":"Next.MetadataOutlet","children":"$@2d"}]}]
+7:300
+2d:null
+2b:true
+7:C
+b:"$undefined"
+9:"$undefined"
+5:"$undefined"
+2a:"$undefined"
+16:"$undefined"
+23:"$undefined"
