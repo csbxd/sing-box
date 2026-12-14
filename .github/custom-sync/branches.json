@@ -197,12 +197,12 @@
         {
           "branch": "custom-dev",
           "original": "8eedb38da3d5a7ab6c06356210c93301ed55d733",
-          "upstream_sha": "fcb5e9cd7eff1c0db45843c2e446783df2f7683e",
+          "upstream_sha": "d1abdf6e6d0561fc3d7f78062ae9ed26a06d3a1b",
           "files": [
             {
               "path": "box.go",
               "resolved_path": ".github/custom-sync/compatibility/box.go",
-              "blob_sha": "9ded40fd58a7ef946687e2eb116bdba43e3240b7"
+              "blob_sha": "fdbb4e275572c0b7079e71c8ab0bdb7dbda2a70f"
             }
           ]
         }

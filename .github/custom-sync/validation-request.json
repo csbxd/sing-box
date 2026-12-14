@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "request_id": "weekly-20261207-core-alpha17-reviewed",
+  "request_id": "weekly-20261214-core-beta1-validate-d1abdf6",
   "targets": [
     {
       "branch": "archive",
@@ -149,8 +149,8 @@
     },
     {
       "branch": "docs",
-      "expected_head": "ee93dc10dc21d19e98d9f35951ef48e29232d86a",
-      "upstream_sha": "8ecd39687fff9c2c5a207f8f4dfacd845a2efaf7"
+      "expected_head": "8ecd39687fff9c2c5a207f8f4dfacd845a2efaf7",
+      "upstream_sha": "b9b8c6a82b3248ef48f55563252dc7a662eb5992"
     },
     {
       "branch": "draft-windows-auto-redirect",
@@ -189,13 +189,13 @@
     },
     {
       "branch": "stable",
-      "expected_head": "12a78164c79a40136aec27fd3b4a8e8243611d81",
-      "upstream_sha": "b5576563db0e9cd475f2140d40c269e99dab0085"
+      "expected_head": "481cf9d924f52cbf93e0ef4fe0e132c44f96d7fd",
+      "upstream_sha": "c549feb93d6e6eefaa2b58107cbc3d35e23dca3e"
     },
     {
       "branch": "testing",
-      "expected_head": "99a79d0a6c3022b9473166342137b78efc4083d9",
-      "upstream_sha": "fcb5e9cd7eff1c0db45843c2e446783df2f7683e"
+      "expected_head": "b45775b35f6a7ec0a84b9f35fd2713710020c8c8",
+      "upstream_sha": "d1abdf6e6d0561fc3d7f78062ae9ed26a06d3a1b"
     },
     {
       "branch": "unstable",
@@ -209,8 +209,8 @@
     },
     {
       "branch": "custom-dev",
-      "expected_head": "bf13bbac4fa71bcdd92f1491136a677a3bfbeebf",
-      "upstream_sha": "fcb5e9cd7eff1c0db45843c2e446783df2f7683e"
+      "expected_head": "788be73a62e05c3f301d16c6c04137511ebba4df",
+      "upstream_sha": "d1abdf6e6d0561fc3d7f78062ae9ed26a06d3a1b"
     }
   ]
 }
