@@ -1,15 +1,10 @@
 {
   "schema": 2,
-  "request_id": "weekly-20261214-core-testing-custom-guards",
+  "request_id": "weekly-20261214-core-testing-only",
   "targets": [
     {
       "branch": "testing",
       "expected_head": "b45775b35f6a7ec0a84b9f35fd2713710020c8c8",
-      "upstream_sha": "d1abdf6e6d0561fc3d7f78062ae9ed26a06d3a1b"
-    },
-    {
-      "branch": "custom-dev",
-      "expected_head": "788be73a62e05c3f301d16c6c04137511ebba4df",
       "upstream_sha": "d1abdf6e6d0561fc3d7f78062ae9ed26a06d3a1b"
     }
   ]
