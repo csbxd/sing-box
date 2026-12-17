@@ -2,9 +2,9 @@ package device
 
 import (
 	"net/netip"
+	"slices"
 
 	"github.com/sagernet/sing-tun"
-	"github.com/sagernet/sing-tun/gtcpip/header"
 	"github.com/sagernet/sing/common/buf"
 	E "github.com/sagernet/sing/common/exceptions"
 )
@@ -22,15 +22,27 @@ func newSystemStackDevice(options Options) (*systemStackDevice, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &systemStackDevice{
+	device := &systemStackDevice{
 		systemDevice: newSystemDevice(options),
 		stackDevice:  stackDevice,
-	}, nil
-}
-
-func (d *systemStackDevice) SetPacketWriter(writer PacketWriter) {
-	d.systemDevice.SetPacketWriter(writer)
-	d.stackDevice.SetPacketWriter(writer)
+	}
+	if options.InterceptPacket != nil {
+		device.systemDevice.writeOutbound = func(buffers []*buf.Buffer) error {
+			return splitPackets(buffers, func(packet []byte) bool {
+				return options.InterceptPacket(packet, true)
+			}, stackDevice.memoryTun.WriteBuffers, options.WriteOutbound)
+		}
+		stackDevice.writeOutbound = func(buffers []*buf.Buffer) error {
+			addresses := device.systemDevice.configurationAddresses()
+			return splitPackets(buffers, func(packet []byte) bool {
+				destination := tun.PacketDestination(packet)
+				return slices.ContainsFunc(addresses, func(prefix netip.Prefix) bool {
+					return prefix.Addr() == destination
+				})
+			}, device.systemDevice.writeBuffers, options.WriteOutbound)
+		}
+	}
+	return device, nil
 }
 
 func (d *systemStackDevice) Start() error {
@@ -60,70 +72,61 @@ func (d *systemStackDevice) PathMTU(destination netip.Addr) uint32 {
 	return d.stackDevice.memoryTun.PathMTU(destination)
 }
 
+func (d *systemStackDevice) WritePackets(packets [][]byte) error {
+	return d.stackDevice.WritePackets(packets)
+}
+
 func (d *systemStackDevice) WriteInboundBuffers(packetBuffers []*buf.Buffer) error {
 	return d.systemDevice.processInboundBuffers(packetBuffers, func(unconsumedBuffers []*buf.Buffer) error {
-		return d.writeBuffers(unconsumedBuffers, d.stackDevice.writeBuffers)
+		return d.writeInbound(unconsumedBuffers, d.stackDevice.memoryTun.WriteBuffers)
 	})
 }
 
 func (d *systemStackDevice) WaitWriteInboundBuffers(packetBuffers []*buf.Buffer) error {
 	return d.systemDevice.processInboundBuffers(packetBuffers, func(unconsumedBuffers []*buf.Buffer) error {
-		return d.writeBuffers(unconsumedBuffers, d.stackDevice.waitWriteBuffers)
+		return d.writeInbound(unconsumedBuffers, d.stackDevice.memoryTun.WaitWriteBuffers)
 	})
 }
 
-func (d *systemStackDevice) writeBuffers(packetBuffers []*buf.Buffer, writeStackBuffers func(packetBuffers []*buf.Buffer) error) error {
+func (d *systemStackDevice) writeInbound(buffers []*buf.Buffer, writeStack PacketWriter) error {
 	addresses := d.systemDevice.configurationAddresses()
-	runStart := 0
-	runUsesSystemDevice := false
-	var writeErr error
-	for i, packetBuffer := range packetBuffers {
-		destination := packetDestination(packetBuffer.Bytes())
-		useSystemDevice := false
-		for _, prefix := range addresses {
-			if prefix.Contains(destination) {
-				useSystemDevice = true
-				break
-			}
+	interceptPacket := d.options.InterceptPacket
+	return splitPackets(buffers, func(packet []byte) bool {
+		destination := tun.PacketDestination(packet)
+		if !slices.ContainsFunc(addresses, func(prefix netip.Prefix) bool {
+			return prefix.Contains(destination)
+		}) {
+			return false
 		}
-		if i > runStart && useSystemDevice != runUsesSystemDevice {
-			var err error
-			if runUsesSystemDevice {
-				err = d.systemDevice.writeBuffers(packetBuffers[runStart:i])
-			} else {
-				err = writeStackBuffers(packetBuffers[runStart:i])
-			}
-			writeErr = E.Errors(writeErr, err)
-			runStart = i
-		}
-		if i == runStart {
-			runUsesSystemDevice = useSystemDevice
-		}
-	}
-	if runStart == len(packetBuffers) {
-		return writeErr
-	}
-	if runUsesSystemDevice {
-		return E.Errors(writeErr, d.systemDevice.writeBuffers(packetBuffers[runStart:]))
-	}
-	return E.Errors(writeErr, writeStackBuffers(packetBuffers[runStart:]))
+		return interceptPacket == nil || !interceptPacket(packet, false)
+	}, d.systemDevice.writeBuffers, writeStack)
 }
 
-func packetDestination(packet []byte) netip.Addr {
-	switch header.IPVersion(packet) {
-	case header.IPv4Version:
-		if len(packet) < header.IPv4MinimumSize {
-			return netip.Addr{}
+func splitPackets(buffers []*buf.Buffer, match func([]byte) bool, matched, other PacketWriter) error {
+	var writeErr error
+	var selected bool
+	var write PacketWriter
+	start := 0
+	for i, packet := range buffers {
+		current := match(packet.Bytes())
+		if i > 0 && current == selected {
+			continue
 		}
-		return header.IPv4(packet).DestinationAddr()
-	case header.IPv6Version:
-		if len(packet) < header.IPv6MinimumSize {
-			return netip.Addr{}
+		if i > 0 {
+			writeErr = E.Errors(writeErr, write(buffers[start:i]))
 		}
-		return header.IPv6(packet).DestinationAddr()
-	default:
-		return netip.Addr{}
+		start = i
+		selected = current
+		if selected {
+			write = matched
+		} else {
+			write = other
+		}
 	}
+	if start < len(buffers) {
+		writeErr = E.Errors(writeErr, write(buffers[start:]))
+	}
+	return writeErr
 }
 
 func (d *systemStackDevice) NewOutboundQueue(handler func(packetBuffers []*buf.Buffer)) *tun.OutboundQueue {

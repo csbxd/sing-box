@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"io"
 	"os"
 	"os/signal"
@@ -80,7 +81,9 @@ func runAPITaildropSend(selector string, filePaths []string) error {
 		})
 	}
 
-	ctx, cancel := signal.NotifyContext(globalCtx, os.Interrupt, syscall.SIGTERM)
+	signalCtx, stop := signal.NotifyContext(globalCtx, os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	ctx, cancel := context.WithCancel(signalCtx)
 	defer cancel()
 	stream, err := client.SendTaildropFiles(ctx)
 	if err != nil {
@@ -102,8 +105,10 @@ func runAPITaildropSend(selector string, filePaths []string) error {
 	go func() {
 		defer close(uploadDone)
 		failUpload := func(cause error) {
-			uploadErr = cause
-			cancel()
+			if cause != io.EOF {
+				uploadErr = cause
+				cancel()
+			}
 		}
 		buffer := make([]byte, daemon.TaildropChunkSize)
 		for _, file := range files {
@@ -153,7 +158,7 @@ func runAPITaildropSend(selector string, filePaths []string) error {
 			if uploadErr != nil && !E.IsCanceled(uploadErr) && status.Code(uploadErr) != codes.Canceled {
 				return uploadErr
 			}
-			if ctx.Err() != nil {
+			if signalCtx.Err() != nil {
 				return E.New("interrupted")
 			}
 			if recvErr == io.EOF {

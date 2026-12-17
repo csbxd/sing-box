@@ -156,12 +156,12 @@ func (s *ServerEndpoint) Start(stage adapter.StartStage, scope *adapter.Scope) e
 	switch stage {
 	case adapter.StartStateInitialize:
 		s.deviceOptions.MemoryPressure = oomkiller.MemoryPressure(s.ctx)
+		s.deviceOptions.WriteOutbound = s.writePacketBuffers
 		tunnelDevice, err := device.New(*s.deviceOptions)
 		if err != nil {
 			return err
 		}
 		scope.Add(tunnelDevice.Close)
-		tunnelDevice.SetPacketWriter(s.writePacketBuffers)
 		s.device = tunnelDevice
 		s.deviceOptions = nil
 		scope.Add(s.server.Close)
@@ -214,19 +214,15 @@ func (h *serverConnectionHandler) NewConnection(ctx context.Context, conn net.Co
 }
 
 func (s *ServerEndpoint) WriteInboundBuffers(packetBuffers []*buf.Buffer) error {
-	err := s.device.WriteInboundBuffers(packetBuffers)
-	buf.ReleaseMulti(packetBuffers)
-	return err
+	return s.device.WriteInboundBuffers(packetBuffers)
 }
 
 func (s *ServerEndpoint) WaitWriteInboundBuffers(packetBuffers []*buf.Buffer) error {
-	err := s.device.WaitWriteInboundBuffers(packetBuffers)
-	buf.ReleaseMulti(packetBuffers)
-	return err
+	return s.device.WaitWriteInboundBuffers(packetBuffers)
 }
 
 func (s *ServerEndpoint) FrontHeadroom() int {
-	return s.device.FrontHeadroom()
+	return device.InboundHeadroom
 }
 
 func (s *ServerEndpoint) NewOutboundQueue(handler func(packetBuffers []*buf.Buffer)) *tun.OutboundQueue {

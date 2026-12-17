@@ -21,7 +21,11 @@ import (
 	mDNS "github.com/miekg/dns"
 )
 
-func NewDNSConnection(ctx context.Context, router adapter.DNSRouter, conn net.Conn, metadata adapter.InboundContext) error {
+type Exchanger interface {
+	ExchangeAsync(ctx context.Context, message *mDNS.Msg, options adapter.DNSQueryOptions, callback func(response *mDNS.Msg, err error))
+}
+
+func NewDNSConnection(ctx context.Context, router Exchanger, conn net.Conn, metadata adapter.InboundContext) error {
 	metadata.Destination = M.Socksaddr{}
 	var writeAccess sync.Mutex
 	for {
@@ -73,6 +77,24 @@ func writeStreamResponse(conn net.Conn, writeAccess *sync.Mutex, response *mDNS.
 	writeAccess.Lock()
 	conn.Write(responseBuffer.Bytes())
 	writeAccess.Unlock()
+}
+
+func ExchangePacket(ctx context.Context, router Exchanger, message *mDNS.Msg, writer N.PacketWriter, metadata adapter.InboundContext, onError func(error)) {
+	destination := metadata.Destination
+	metadata.Destination = M.Socksaddr{}
+	router.ExchangeAsync(adapter.WithContext(ctx, &metadata), message, adapter.DNSQueryOptions{}, func(response *mDNS.Msg, err error) {
+		if err != nil {
+			onError(err)
+			return
+		}
+		buffer, err := dns.TruncateDNSMessage(message, response, N.CalculateFrontHeadroom(writer), N.CalculateRearHeadroom(writer))
+		if err == nil {
+			err = writer.WritePacket(buffer, destination)
+		}
+		if err != nil {
+			onError(err)
+		}
+	})
 }
 
 func NewDNSPacketConnection(ctx context.Context, router adapter.DNSRouter, conn N.PacketConn, cachedPackets []*N.PacketBuffer, metadata adapter.InboundContext) error {

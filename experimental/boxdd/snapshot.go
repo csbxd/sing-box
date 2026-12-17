@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 
 	"github.com/sagernet/sing/common/json"
-	"github.com/sagernet/tailscale/atomicfile"
 )
 
 const (
@@ -61,7 +60,7 @@ func saveOwner(userID string, sessionID uint32) error {
 	if err != nil {
 		return err
 	}
-	return atomicfile.WriteFile(filepath.Join(workingDirectory, ownerFileName), content, 0o600)
+	return os.WriteFile(filepath.Join(workingDirectory, ownerFileName), content, 0o600)
 }
 
 func (o startOptions) systemProxyEnabled() bool {
@@ -98,5 +97,5 @@ func saveStartOptions(userID string, options startOptions) error {
 	if err != nil {
 		return err
 	}
-	return atomicfile.WriteFile(filepath.Join(directory, startOptionsFileName), content, 0o600)
+	return os.WriteFile(filepath.Join(directory, startOptionsFileName), content, 0o600)
 }

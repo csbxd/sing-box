@@ -149,12 +149,12 @@ func (c *ClientEndpoint) Start(stage adapter.StartStage, scope *adapter.Scope) e
 	switch stage {
 	case adapter.StartStateInitialize:
 		c.deviceOptions.MemoryPressure = oomkiller.MemoryPressure(c.ctx)
+		c.deviceOptions.WriteOutbound = c.writePacketBuffers
 		tunnelDevice, err := device.New(*c.deviceOptions)
 		if err != nil {
 			return err
 		}
 		scope.Add(tunnelDevice.Close)
-		tunnelDevice.SetPacketWriter(c.writePacketBuffers)
 		c.device = tunnelDevice
 		c.deviceOptions = nil
 		scope.Add(c.client.Close)
@@ -197,9 +197,7 @@ func (c *ClientEndpoint) WriteInboundBuffers(packetBuffers []*buf.Buffer) error 
 		buf.ReleaseMulti(packetBuffers)
 		return nil
 	}
-	err := c.device.WriteInboundBuffers(packetBuffers)
-	buf.ReleaseMulti(packetBuffers)
-	return err
+	return c.device.WriteInboundBuffers(packetBuffers)
 }
 
 func (c *ClientEndpoint) WaitWriteInboundBuffers(packetBuffers []*buf.Buffer) error {
@@ -207,13 +205,11 @@ func (c *ClientEndpoint) WaitWriteInboundBuffers(packetBuffers []*buf.Buffer) er
 		buf.ReleaseMulti(packetBuffers)
 		return nil
 	}
-	err := c.device.WaitWriteInboundBuffers(packetBuffers)
-	buf.ReleaseMulti(packetBuffers)
-	return err
+	return c.device.WaitWriteInboundBuffers(packetBuffers)
 }
 
 func (c *ClientEndpoint) FrontHeadroom() int {
-	return c.device.FrontHeadroom()
+	return device.InboundHeadroom
 }
 
 func (c *ClientEndpoint) InterfaceUpdated(ctx context.Context) {

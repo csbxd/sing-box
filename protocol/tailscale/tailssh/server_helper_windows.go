@@ -13,14 +13,13 @@ import (
 	gliderssh "github.com/sagernet/gliderssh"
 	"github.com/sagernet/sing-box/adapter"
 	E "github.com/sagernet/sing/common/exceptions"
-	"github.com/sagernet/tailscale/util/winutil"
 
 	winio "github.com/tailscale/go-winio"
 	"golang.org/x/sys/windows"
 )
 
 func isPrivilegedUser() bool {
-	return winutil.IsCurrentProcessElevated()
+	return windows.GetCurrentProcessToken().IsElevated()
 }
 
 func requestedUserMatchesProcess(localUser *adapter.PlatformUser) (bool, error) {

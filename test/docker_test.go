@@ -22,22 +22,30 @@ import (
 )
 
 type DockerOptions struct {
-	Image      string
-	EntryPoint string
-	Ports      []uint16
-	Cmd        []string
-	Env        []string
-	Bind       map[string]string
-	Stdin      []byte
-	Cap        []string
+	Image        string
+	EntryPoint   string
+	Ports        []uint16
+	Cmd          []string
+	Env          []string
+	Bind         map[string]string
+	Stdin        []byte
+	Cap          []string
+	NetworkMode  container.NetworkMode
+	PortBindings nat.PortMap
 }
 
-func startDockerContainer(t *testing.T, options DockerOptions) {
+func newDockerClient(t *testing.T) *client.Client {
+	t.Helper()
 	dockerClient, err := client.NewClientWithOpts(client.FromEnv, client.WithAPIVersionNegotiation())
 	require.NoError(t, err)
-	defer dockerClient.Close()
+	t.Cleanup(func() { dockerClient.Close() })
+	return dockerClient
+}
 
-	_, _, err = dockerClient.ImageInspectWithRaw(t.Context(), options.Image)
+func startDockerContainer(t *testing.T, options DockerOptions) string {
+	t.Helper()
+	dockerClient := newDockerClient(t)
+	_, _, err := dockerClient.ImageInspectWithRaw(t.Context(), options.Image)
 	if errdefs.IsNotFound(err) {
 		imageStream, pullErr := dockerClient.ImagePull(t.Context(), options.Image, image.PullOptions{})
 		require.NoError(t, pullErr)
@@ -64,19 +72,24 @@ func startDockerContainer(t *testing.T, options DockerOptions) {
 	containerOptions.ExposedPorts = make(nat.PortSet)
 
 	var hostOptions container.HostConfig
-	hostOptions.NetworkMode = "host"
+	hostOptions.NetworkMode = options.NetworkMode
+	if hostOptions.NetworkMode == "" {
+		hostOptions.NetworkMode = "host"
+	}
 	hostOptions.CapAdd = options.Cap
 	hostOptions.PortBindings = make(nat.PortMap)
-
+	for port, bindings := range options.PortBindings {
+		hostOptions.PortBindings[port] = bindings
+	}
 	for _, port := range options.Ports {
-		containerOptions.ExposedPorts[nat.Port(F.ToString(port, "/tcp"))] = struct{}{}
-		containerOptions.ExposedPorts[nat.Port(F.ToString(port, "/udp"))] = struct{}{}
-		hostOptions.PortBindings[nat.Port(F.ToString(port, "/tcp"))] = []nat.PortBinding{
-			{HostPort: F.ToString(port), HostIP: "0.0.0.0"},
+		for _, protocol := range []string{"tcp", "udp"} {
+			hostOptions.PortBindings[nat.Port(F.ToString(port, "/", protocol))] = []nat.PortBinding{
+				{HostPort: F.ToString(port), HostIP: "0.0.0.0"},
+			}
 		}
-		hostOptions.PortBindings[nat.Port(F.ToString(port, "/udp"))] = []nat.PortBinding{
-			{HostPort: F.ToString(port), HostIP: "0.0.0.0"},
-		}
+	}
+	for port := range hostOptions.PortBindings {
+		containerOptions.ExposedPorts[port] = struct{}{}
 	}
 
 	if len(options.Bind) > 0 {
@@ -93,7 +106,7 @@ func startDockerContainer(t *testing.T, options DockerOptions) {
 	dockerContainer, err := dockerClient.ContainerCreate(context.Background(), &containerOptions, &hostOptions, nil, nil, "")
 	require.NoError(t, err)
 	t.Cleanup(func() {
-		cleanContainer(dockerContainer.ID)
+		dockerClient.ContainerRemove(context.Background(), dockerContainer.ID, container.RemoveOptions{Force: true})
 	})
 
 	require.NoError(t, dockerClient.ContainerStart(context.Background(), dockerContainer.ID, container.StartOptions{}))
@@ -121,13 +134,5 @@ func startDockerContainer(t *testing.T, options DockerOptions) {
 		}()
 	}
 	time.Sleep(time.Second)
-}
-
-func cleanContainer(id string) error {
-	dockerClient, err := client.NewClientWithOpts(client.FromEnv, client.WithAPIVersionNegotiation())
-	if err != nil {
-		return err
-	}
-	defer dockerClient.Close()
-	return dockerClient.ContainerRemove(context.Background(), id, container.RemoveOptions{Force: true})
+	return dockerContainer.ID
 }

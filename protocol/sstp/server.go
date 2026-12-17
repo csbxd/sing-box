@@ -13,6 +13,7 @@ import (
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/log"
 	"github.com/sagernet/sing-box/option"
+	"github.com/sagernet/sing-box/transport/device"
 	"github.com/sagernet/sing-sstp"
 	"github.com/sagernet/sing-tun"
 	"github.com/sagernet/sing/common"
@@ -83,7 +84,7 @@ func NewServerEndpoint(ctx context.Context, router adapter.Router, logger log.Co
 		NewOutboundQueue: func(write func(buffers []*buf.Buffer)) sstp.OutboundQueue {
 			return s.device.NewOutboundQueue(write)
 		},
-		IncomingPacketHeadroom: func() int { return s.device.FrontHeadroom() },
+		IncomingPacketHeadroom: func() int { return device.InboundHeadroom },
 		OnRejectedPackets:      s.writeRejectedPackets,
 	}
 	if options.EAPTLS != nil {

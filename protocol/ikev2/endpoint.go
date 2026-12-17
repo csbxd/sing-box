@@ -162,7 +162,7 @@ func buildTimingOptions(options option.IKEv2ProtocolOptions) ikev2.TimingOptions
 }
 
 func writeRejectedPackets(tunnelDevice device.Device, logger log.ContextLogger, rejectedPackets []ikev2.RejectedPacket) {
-	headroom := tunnelDevice.FrontHeadroom()
+	headroom := device.InboundHeadroom
 	inet4Address, inet6Address := tunnelDevice.PortAddresses()
 	replies := make([]*buf.Buffer, 0, len(rejectedPackets))
 	for _, rejectedPacket := range rejectedPackets {

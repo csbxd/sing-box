@@ -5,36 +5,31 @@ package tailssh
 import (
 	"context"
 	"crypto/ed25519"
-	"encoding/json"
 	"encoding/pem"
 	"errors"
 	"fmt"
 	"io"
 	"maps"
 	"net"
-	"net/http"
 	"net/netip"
 	"net/url"
 	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	gliderssh "github.com/sagernet/gliderssh"
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/option"
+	"github.com/sagernet/sing-tailscale"
+	"github.com/sagernet/sing-tailscale/control"
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/sagernet/sing/common/logger"
 	M "github.com/sagernet/sing/common/metadata"
+	N "github.com/sagernet/sing/common/network"
 	"github.com/sagernet/sing/service/filemanager"
-	"github.com/sagernet/tailscale/ipn/ipnlocal"
-	tsDNS "github.com/sagernet/tailscale/net/dns"
-	"github.com/sagernet/tailscale/tailcfg"
-	"github.com/sagernet/tailscale/tailcfg/nodecap"
-	"github.com/sagernet/tailscale/tsnet"
-	"github.com/sagernet/tailscale/wgengine/router"
-	"github.com/sagernet/tailscale/wgengine/wgcfg"
 
 	"github.com/pkg/sftp"
 	gossh "golang.org/x/crypto/ssh"
@@ -42,17 +37,25 @@ import (
 
 type sshConnContextKey struct{}
 
+type Options struct {
+	Client         *tailscale.Client
+	Dialer         N.Dialer
+	StateDirectory string
+	Platform       adapter.PlatformInterface
+	Logger         logger.ContextLogger
+	SSH            option.TailscaleSSHServerOptions
+}
+
 type Server struct {
-	tsnetServer       *tsnet.Server
+	client            *tailscale.Client
+	snapshot          atomic.Pointer[tailscale.Snapshot]
+	dialer            N.Dialer
 	platformInterface adapter.PlatformInterface
 	logger            logger.ContextLogger
-	listener          net.Listener
 	server            *gliderssh.Server
 	backend           shellBackend
 
-	hostSigner gossh.Signer
-
-	disablePTY        bool
+	HostKey           string
 	disableSFTP       bool
 	disableForwarding bool
 
@@ -63,102 +66,34 @@ type Server struct {
 	closed bool
 	conns  map[*sshConn]struct{}
 	shells map[shellSession]struct{}
-	policy *tailcfg.SSHPolicy
 }
 
-func New(ctx context.Context, tsnetServer *tsnet.Server, platformInterface adapter.PlatformInterface, options *option.TailscaleSSHServerOptions, logger logger.ContextLogger) (*Server, error) {
+func New(ctx context.Context, options Options) (*Server, error) {
 	s := &Server{
-		tsnetServer:       tsnetServer,
-		platformInterface: platformInterface,
-		logger:            logger,
-		disablePTY:        options.DisablePTY,
-		disableSFTP:       options.DisableSFTP,
-		disableForwarding: options.DisableForwarding,
+		client:            options.Client,
+		dialer:            options.Dialer,
+		platformInterface: options.Platform,
+		logger:            options.Logger,
+		disableSFTP:       options.SSH.DisableSFTP,
+		disableForwarding: options.SSH.DisableForwarding,
 		conns:             make(map[*sshConn]struct{}),
 		shells:            make(map[shellSession]struct{}),
 	}
+	hostSigner, err := s.loadOrGenerateHostKey(ctx, options.StateDirectory)
+	if err != nil {
+		return nil, err
+	}
+	s.HostKey = strings.TrimSpace(string(gossh.MarshalAuthorizedKey(hostSigner.PublicKey())))
 	s.serverCtx, s.serverCancel = context.WithCancel(ctx)
-	hostSigner, err := s.loadOrGenerateHostKey()
-	if err != nil {
-		return nil, err
-	}
-	s.hostSigner = hostSigner
-	s.backend = selectShellBackend(platformInterface)
-	return s, nil
-}
-
-func (s *Server) loadOrGenerateHostKey() (gossh.Signer, error) {
-	if s.platformInterface != nil {
-		keyData, err := s.platformInterface.ReadSystemSSHHostKey()
-		if err == nil {
-			signer, parseErr := gossh.ParsePrivateKey(keyData)
-			if parseErr == nil {
-				s.logger.Debug("loaded SSH host key via platform")
-				return signer, nil
-			}
-			s.logger.Warn("failed to parse SSH host key from platform: ", parseErr)
-		}
-	}
-	// Read the system host key when privileged, but never write back to it: the
-	// generated key below always goes to the tsnet directory, so a parse failure
-	// can never clobber the operating system's sshd host key.
-	if isPrivilegedUser() {
-		systemKey := systemHostKeyPath()
-		if systemKey != "" {
-			keyData, err := filemanager.ReadFile(s.serverCtx, systemKey)
-			if err == nil {
-				signer, parseErr := gossh.ParsePrivateKey(keyData)
-				if parseErr == nil {
-					s.logger.Debug("loaded SSH host key from ", systemKey)
-					return signer, nil
-				}
-				s.logger.Warn("failed to parse system SSH host key: ", parseErr)
-			}
-		}
-	}
-	keyPath := filepath.Join(s.tsnetServer.Dir, "ssh_host_ed25519_key")
-	keyData, err := filemanager.ReadFile(s.serverCtx, keyPath)
-	if err == nil {
-		signer, parseErr := gossh.ParsePrivateKey(keyData)
-		if parseErr == nil {
-			s.logger.Debug("loaded SSH host key from ", keyPath)
-			return signer, nil
-		}
-		s.logger.Warn("failed to parse SSH host key, regenerating: ", parseErr)
-	}
-	_, privateKey, err := ed25519.GenerateKey(nil)
-	if err != nil {
-		return nil, err
-	}
-	keyBytes, err := gossh.MarshalPrivateKey(privateKey, "")
-	if err != nil {
-		return nil, err
-	}
-	pemData := pem.EncodeToMemory(keyBytes)
-	dir := filepath.Dir(keyPath)
-	err = filemanager.MkdirAll(s.serverCtx, dir, 0o700)
-	if err != nil {
-		return nil, err
-	}
-	err = filemanager.WriteFile(s.serverCtx, keyPath, pemData, 0o600)
-	if err != nil {
-		return nil, err
-	}
-	s.logger.Info("generated SSH host key at ", keyPath)
-	return gossh.NewSignerFromKey(privateKey)
-}
-
-func (s *Server) Start() error {
-	listener, err := s.tsnetServer.Listen("tcp", ":22")
-	if err != nil {
-		return err
-	}
-	s.listener = listener
+	s.backend = selectShellBackend(options.Platform)
 	fwdHandler := &gliderssh.ForwardedTCPHandler{}
 	unixFwdHandler := &gliderssh.ForwardedUnixHandler{}
 	sshServer := &gliderssh.Server{
-		Version:              "sing-box",
-		ConnCallback:         s.newConn,
+		Version: "sing-box",
+		ConnCallback: func(ctx gliderssh.Context, conn net.Conn) net.Conn {
+			ctx.SetValue(sshConnContextKey{}, conn)
+			return conn
+		},
 		ServerConfigCallback: s.serverConfig,
 		Handler:              s.handleSession,
 		SubsystemHandlers: map[string]gliderssh.SubsystemHandler{
@@ -177,7 +112,7 @@ func (s *Server) Start() error {
 		LocalPortForwardingCallback:   s.allowLocalForward,
 		ReversePortForwardingCallback: s.allowReverseForward,
 	}
-	if s.disablePTY {
+	if options.SSH.DisablePTY {
 		sshServer.PtyCallback = func(ctx gliderssh.Context, pty gliderssh.Pty) bool {
 			return false
 		}
@@ -189,18 +124,62 @@ func (s *Server) Start() error {
 	maps.Copy(sshServer.RequestHandlers, gliderssh.DefaultRequestHandlers)
 	maps.Copy(sshServer.ChannelHandlers, gliderssh.DefaultChannelHandlers)
 	maps.Copy(sshServer.SubsystemHandlers, gliderssh.DefaultSubsystemHandlers)
-	sshServer.AddHostKey(s.hostSigner)
+	sshServer.AddHostKey(hostSigner)
 	s.server = sshServer
-	hostKeyPublic := strings.TrimSpace(string(gossh.MarshalAuthorizedKey(s.hostSigner.PublicKey())))
-	s.tsnetServer.ExportLocalBackend().SetExternalSSHHostKeys([]string{hostKeyPublic})
-	go func() {
-		err := sshServer.Serve(listener)
-		if err != nil && !errors.Is(err, gliderssh.ErrServerClosed) {
-			s.logger.Error("SSH server stopped: ", err)
+	return s, nil
+}
+
+func (s *Server) loadOrGenerateHostKey(ctx context.Context, stateDirectory string) (gossh.Signer, error) {
+	if s.platformInterface != nil {
+		keyData, err := s.platformInterface.ReadSystemSSHHostKey()
+		if err == nil {
+			signer, parseErr := gossh.ParsePrivateKey(keyData)
+			if parseErr == nil {
+				s.logger.Debug("loaded SSH host key via platform")
+				return signer, nil
+			}
+			s.logger.Warn("failed to parse SSH host key from platform: ", parseErr)
 		}
-	}()
-	s.logger.Info("SSH server started on :22")
-	return nil
+	}
+	if isPrivilegedUser() {
+		systemKey := systemHostKeyPath()
+		if systemKey != "" {
+			keyData, err := filemanager.ReadFile(ctx, systemKey)
+			if err == nil {
+				signer, parseErr := gossh.ParsePrivateKey(keyData)
+				if parseErr == nil {
+					s.logger.Debug("loaded SSH host key from ", systemKey)
+					return signer, nil
+				}
+				s.logger.Warn("failed to parse system SSH host key: ", parseErr)
+			}
+		}
+	}
+	keyPath := filepath.Join(stateDirectory, "ssh_host_ed25519_key")
+	keyData, err := filemanager.ReadFile(ctx, keyPath)
+	if err == nil {
+		signer, parseErr := gossh.ParsePrivateKey(keyData)
+		if parseErr == nil {
+			s.logger.Debug("loaded SSH host key from ", keyPath)
+			return signer, nil
+		}
+		s.logger.Warn("failed to parse SSH host key, regenerating: ", parseErr)
+	}
+	_, privateKey, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		return nil, err
+	}
+	keyBytes, err := gossh.MarshalPrivateKey(privateKey, "")
+	if err != nil {
+		return nil, err
+	}
+	pemData := pem.EncodeToMemory(keyBytes)
+	err = filemanager.WriteFile(ctx, keyPath, pemData, 0o600)
+	if err != nil {
+		return nil, err
+	}
+	s.logger.Info("generated SSH host key at ", keyPath)
+	return gossh.NewSignerFromKey(privateKey)
 }
 
 func (s *Server) Close() error {
@@ -214,49 +193,47 @@ func (s *Server) Close() error {
 		shell.Kill()
 	}
 	s.access.Unlock()
-	var err error
-	if s.server != nil {
-		err = s.server.Close()
-	}
-	if s.listener != nil {
-		s.listener.Close()
-	}
-	if s.backend != nil {
-		s.backend.Close()
-	}
-	return err
+	err := s.server.Close()
+	return E.Errors(err, s.backend.Close())
 }
 
-func (s *Server) newConn(ctx gliderssh.Context, netConn net.Conn) net.Conn {
-	authCtx, authCancel := context.WithCancel(s.serverCtx)
-	conn := &sshConn{
-		server:     s,
-		netConn:    netConn,
-		authCtx:    authCtx,
-		authCancel: authCancel,
-		sessions:   make(map[*activeSession]struct{}),
+func (s *Server) HandleConn(netConn net.Conn) {
+	snapshot := s.snapshot.Load()
+	source := M.AddrFromNet(netConn.RemoteAddr())
+	peer := snapshot.PeerByIP(source)
+	if peer == nil || peer.UnsignedPeerAPIOnly || snapshot.Network.SSHPolicy == nil {
+		netConn.Close()
+		return
 	}
-	conn.access.Lock()
-	conn.armLoginGraceLocked(loginGraceTime)
-	conn.access.Unlock()
+	authCtx, authCancel := context.WithCancel(s.serverCtx)
+	defer authCancel()
+	conn := &sshConn{
+		Conn:        netConn,
+		server:      s,
+		authCtx:     authCtx,
+		authCancel:  authCancel,
+		srcIP:       source,
+		node:        peer,
+		self:        snapshot.Network.Self,
+		userProfile: snapshot.Network.UserProfiles[peer.User],
+		sessions:    make(map[*activeSession]struct{}),
+	}
 	s.access.Lock()
 	if s.closed {
 		s.access.Unlock()
-		conn.stopTimers()
-		authCancel()
-		return nil
+		netConn.Close()
+		return
 	}
 	s.conns[conn] = struct{}{}
 	s.access.Unlock()
-	ctx.SetValue(sshConnContextKey{}, conn)
-	context.AfterFunc(ctx, func() {
-		s.access.Lock()
-		delete(s.conns, conn)
-		s.access.Unlock()
-		conn.stopTimers()
-		authCancel()
-	})
-	return netConn
+	conn.access.Lock()
+	conn.armLoginGraceLocked(loginGraceTime)
+	conn.access.Unlock()
+	s.server.HandleConn(conn)
+	conn.stopTimers()
+	s.access.Lock()
+	delete(s.conns, conn)
+	s.access.Unlock()
 }
 
 func (s *Server) serverConfig(ctx gliderssh.Context) *gossh.ServerConfig {
@@ -284,56 +261,19 @@ func (s *Server) serverConfig(ctx gliderssh.Context) *gossh.ServerConfig {
 	return config
 }
 
-func (s *Server) sshPolicy() *tailcfg.SSHPolicy {
-	netMap := s.tsnetServer.ExportLocalBackend().NetMapNoPeers()
-	s.access.Lock()
-	defer s.access.Unlock()
-	if netMap != nil {
-		s.policy = netMap.SSHPolicy
-	}
-	return s.policy
-}
-
 func (s *Server) authenticate(conn *sshConn, preAuthConn gossh.ServerPreAuthConn, metadata gossh.ConnMetadata) (*gossh.Permissions, error) {
 	if conn.action != nil {
 		return &gossh.Permissions{}, nil
 	}
-	remoteAddrPort := M.AddrPortFromNet(metadata.RemoteAddr())
-	node, userProfile, found := s.tsnetServer.ExportLocalBackend().WhoIs("tcp", remoteAddrPort)
-	// Every denial returns an empty *gossh.PartialSuccessError so x/crypto/ssh
-	// stops offering further auth methods instead of re-running policy
-	// evaluation (and hold-and-delegate) once per method.
-	if !found {
-		s.logger.Warn("SSH auth: unknown peer ", remoteAddrPort)
-		return nil, &gossh.PartialSuccessError{}
-	}
-	conn.node = node
-	conn.userProfile = userProfile
 	conn.sshUser = metadata.User()
-	conn.srcIP = remoteAddrPort.Addr()
-	policy := s.sshPolicy()
-	if policy == nil {
-		s.logger.Warn("SSH auth: no SSH policy")
-		return nil, &gossh.PartialSuccessError{}
-	}
-	match, err := conn.evaluatePolicy(policy, s.lookupUser)
+	decision, user, err := conn.evaluatePolicy(s.lookupUser, time.Now())
 	if err != nil {
-		s.logger.Info("SSH auth rejected for ", userProfile.LoginName, " -> ", conn.sshUser, ": ", err)
+		s.logger.Info("SSH auth rejected for ", conn.userProfile.LoginName, " -> ", conn.sshUser, ": ", err)
 		return nil, &gossh.PartialSuccessError{}
 	}
-	action := match.action
-	conn.action0 = action
-	conn.latchedRule = match.rule
-	if action.Accept || action.HoldAndDelegate != "" {
-		localUser, lookupErr := s.lookupUser(match.localUser)
-		if lookupErr != nil {
-			s.logger.Info("SSH auth rejected for ", userProfile.LoginName, ": lookup local user ", match.localUser, ": ", lookupErr)
-			return nil, &gossh.PartialSuccessError{}
-		}
-		conn.localUser = localUser
-		conn.mappedLocalUser = match.localUser
-		conn.acceptEnv = match.acceptEnv
-	}
+	conn.decision = decision
+	conn.localUser = user
+	action := decision.Action
 	for hops := 0; ; hops++ {
 		if action.Message != "" {
 			err = preAuthConn.SendAuthBanner(action.Message)
@@ -343,7 +283,7 @@ func (s *Server) authenticate(conn *sshConn, preAuthConn gossh.ServerPreAuthConn
 			}
 		}
 		if action.Reject {
-			s.logger.Info("SSH auth rejected for ", userProfile.LoginName, " -> ", conn.sshUser)
+			s.logger.Info("SSH auth rejected for ", conn.userProfile.LoginName, " -> ", conn.sshUser)
 			return nil, &gossh.PartialSuccessError{}
 		}
 		if action.HoldAndDelegate == "" {
@@ -356,46 +296,28 @@ func (s *Server) authenticate(conn *sshConn, preAuthConn gossh.ServerPreAuthConn
 		conn.extendLoginGrace(holdDelegateGrace)
 		action, err = s.holdAndDelegate(conn, action)
 		if err != nil {
-			s.logger.Info("SSH auth rejected for ", userProfile.LoginName, ": ", err)
+			s.logger.Info("SSH auth rejected for ", conn.userProfile.LoginName, ": ", err)
 			return nil, &gossh.PartialSuccessError{}
 		}
 	}
 	if !action.Accept {
-		s.logger.Info("SSH auth rejected for ", userProfile.LoginName, " -> ", conn.sshUser)
+		s.logger.Info("SSH auth rejected for ", conn.userProfile.LoginName, " -> ", conn.sshUser)
 		return nil, &gossh.PartialSuccessError{}
 	}
 	conn.connID = newConnID()
 	conn.action = action
-	s.logger.Info("SSH auth accepted: ", userProfile.LoginName, " -> ", conn.localUser.Username)
+	s.logger.Info("SSH auth accepted: ", conn.userProfile.LoginName, " -> ", conn.localUser.Username)
 	return &gossh.Permissions{}, nil
 }
 
-func (s *Server) holdAndDelegate(conn *sshConn, action *tailcfg.SSHAction) (*tailcfg.SSHAction, error) {
-	lb := s.tsnetServer.ExportLocalBackend()
-	addr4, addr6 := s.tsnetServer.TailscaleIPs()
-	dstNodeIP := addr4
-	if !dstNodeIP.IsValid() {
-		dstNodeIP = addr6
-	}
-	srcNodeIP := conn.srcIP
-	if !srcNodeIP.IsValid() && conn.node.Addresses().Len() > 0 {
-		srcNodeIP = conn.node.Addresses().At(0).Addr()
-	}
-	var dstNodeID string
-	netMap := lb.NetMapNoPeers()
-	if netMap != nil && netMap.SelfNode.Valid() {
-		dstNodeID = fmt.Sprint(int64(netMap.SelfNode.ID()))
-	}
-	// Escape interpolated values; $SSH_USER and $LOCAL_USER are client-controlled
-	// (mapLocalUser "=" passes the requested name through). Numeric node IDs need
-	// no escaping.
+func (s *Server) holdAndDelegate(conn *sshConn, action *control.SSHAction) (*control.SSHAction, error) {
 	replacer := strings.NewReplacer(
-		"$SRC_NODE_IP", url.QueryEscape(srcNodeIP.String()),
-		"$SRC_NODE_ID", fmt.Sprint(int64(conn.node.ID())),
-		"$DST_NODE_IP", url.QueryEscape(dstNodeIP.String()),
-		"$DST_NODE_ID", dstNodeID,
+		"$SRC_NODE_IP", url.QueryEscape(conn.srcIP.String()),
+		"$SRC_NODE_ID", fmt.Sprint(conn.node.ID),
+		"$DST_NODE_IP", url.QueryEscape(M.AddrFromNet(conn.LocalAddr()).String()),
+		"$DST_NODE_ID", fmt.Sprint(conn.self.ID),
 		"$SSH_USER", url.QueryEscape(conn.sshUser),
-		"$LOCAL_USER", url.QueryEscape(conn.mappedLocalUser),
+		"$LOCAL_USER", url.QueryEscape(conn.decision.LocalUser),
 	)
 	delegateURL := replacer.Replace(action.HoldAndDelegate)
 	ctx, cancel := context.WithTimeout(conn.authCtx, delegateFetchTimeout)
@@ -405,7 +327,7 @@ func (s *Server) holdAndDelegate(conn *sshConn, action *tailcfg.SSHAction) (*tai
 		if err != nil {
 			return nil, err
 		}
-		newAction, err := s.fetchSSHAction(ctx, lb, delegateURL)
+		newAction, err := s.client.SSHAction(ctx, delegateURL)
 		if err == nil {
 			return newAction, nil
 		}
@@ -415,27 +337,6 @@ func (s *Server) holdAndDelegate(conn *sshConn, action *tailcfg.SSHAction) (*tai
 		case <-time.After(time.Second):
 		}
 	}
-}
-
-func (s *Server) fetchSSHAction(ctx context.Context, lb *ipnlocal.LocalBackend, delegateURL string) (*tailcfg.SSHAction, error) {
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, delegateURL, nil)
-	if err != nil {
-		return nil, err
-	}
-	response, err := lb.DoNoiseRequest(request)
-	if err != nil {
-		return nil, err
-	}
-	defer response.Body.Close()
-	if response.StatusCode != http.StatusOK {
-		return nil, E.New("unexpected status: ", response.Status)
-	}
-	var action tailcfg.SSHAction
-	err = json.NewDecoder(response.Body).Decode(&action)
-	if err != nil {
-		return nil, err
-	}
-	return &action, nil
 }
 
 func (s *Server) connFromContext(ctx context.Context) *sshConn {
@@ -590,26 +491,6 @@ func (s *Server) handleSession(session gliderssh.Session) {
 	shellAccess.Unlock()
 }
 
-func (s *Server) startSessionRecording(ctx context.Context, cancel context.CancelCauseFunc, session gliderssh.Session, conn *sshConn) (*recording, error) {
-	recorderList, onFailure := recordingConfig(conn.action0, conn.action)
-	if len(recorderList) == 0 {
-		return nil, nil
-	}
-	rec, err := s.startNewRecording(ctx, cancel, session, conn, recorderList, onFailure)
-	if err != nil {
-		var rejected *recordingRejectedError
-		if errors.As(err, &rejected) && rejected.message != "" {
-			io.WriteString(session.Stderr(), rejected.message+"\r\n")
-		} else {
-			io.WriteString(session.Stderr(), "can't start new recording\r\n")
-		}
-		s.logger.Error("recording: ", err)
-		session.Exit(254)
-		return nil, err
-	}
-	return rec, nil
-}
-
 func (s *Server) openShell(request shellRequest) (shellSession, error) {
 	if s.platformInterface == nil {
 		s.access.Lock()
@@ -647,7 +528,7 @@ func (s *Server) closeShell(shell shellSession) {
 // stdin EOF to the child (without killing it) when the client closes its input,
 // and waits for all output to drain before reporting the exit status, because
 // gliderssh closes the channel immediately after Exit returns.
-func (s *Server) pumpSession(ctx context.Context, session gliderssh.Session, shell shellSession, rec *recording) {
+func (s *Server) pumpSession(ctx context.Context, session gliderssh.Session, shell shellSession, rec *sessionRecording) {
 	go func() {
 		io.Copy(shell, session)
 		shell.CloseWrite()
@@ -744,8 +625,6 @@ func (s *Server) handleSFTP(ctx context.Context, cancel context.CancelCauseFunc,
 		session.Exit(1)
 		return
 	}
-	// Use the cancelable child ctx (not session.Context()) so SessionDuration and
-	// OnReconfig revocation also terminate SFTP transfers.
 	s.pumpSession(ctx, session, sftpSession, nil)
 	s.closeShell(sftpSession)
 }
@@ -767,8 +646,6 @@ func (s *Server) serveBuiltinSFTP(ctx context.Context, session gliderssh.Session
 		return
 	}
 	defer server.Close()
-	// Terminate the transfer when the session ctx is cancelled (SessionDuration
-	// elapsed or OnReconfig revoked access): closing the SSH channel unblocks Serve.
 	stop := context.AfterFunc(ctx, func() {
 		session.Close()
 	})
@@ -809,22 +686,13 @@ func (s *Server) buildEnvironment(session gliderssh.Session, conn *sshConn) []st
 	if isPty {
 		env = append(env, "TERM="+ptyReq.Term)
 	}
-	// Only honor the rule's AcceptEnv patterns when the node has the ssh-env-vars
-	// capability, matching upstream's capability gate.
-	acceptEnv := conn.acceptEnv
-	if len(acceptEnv) > 0 {
-		netMap := s.tsnetServer.ExportLocalBackend().NetMapNoPeers()
-		if netMap == nil || !netMap.HasCap(nodecap.SSHEnvironmentVariables) {
-			acceptEnv = nil
-		}
-	}
 	for _, clientEnv := range session.Environ() {
 		// TERM is already set authoritatively from the PTY request above; skip a
 		// client-sent duplicate that would otherwise override it.
 		if isPty && strings.HasPrefix(clientEnv, "TERM=") {
 			continue
 		}
-		if acceptClientEnv(clientEnv, acceptEnv) {
+		if acceptClientEnv(clientEnv, conn.decision) {
 			env = append(env, clientEnv)
 		}
 	}
@@ -912,8 +780,9 @@ func (s *Server) allowReverseUnixForward(ctx gliderssh.Context, socketPath strin
 	return listener, nil
 }
 
-func (s *Server) OnReconfig(cfg *wgcfg.Config, routerCfg *router.Config, dnsCfg *tsDNS.Config) {
-	if s.tsnetServer.ExportLocalBackend().NetMapNoPeers() == nil {
+func (s *Server) UpdatePolicy(snapshot *tailscale.Snapshot) {
+	previous := s.snapshot.Swap(snapshot)
+	if previous == nil || previous.Network == snapshot.Network {
 		return
 	}
 	s.access.Lock()

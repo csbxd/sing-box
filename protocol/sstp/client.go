@@ -105,7 +105,7 @@ func NewClientEndpoint(ctx context.Context, router adapter.Router, logger log.Co
 		MPPE:                   options.MPPE,
 		EAPTLS:                 eapTLS,
 		MTU:                    options.MTU,
-		IncomingPacketHeadroom: func() int { return c.device.FrontHeadroom() },
+		IncomingPacketHeadroom: func() int { return device.InboundHeadroom },
 		OnTunnelConfiguration:  c.configureTunnel,
 		OnTunnelClosed: func() {
 			c.configuration.Store(tunnelConfiguration{})

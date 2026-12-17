@@ -22,18 +22,15 @@ import (
 	"github.com/sagernet/sing-box/adapter"
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/option"
-	"github.com/sagernet/sing-box/protocol/tailscale"
+	"github.com/sagernet/sing-tailscale/derp"
+	"github.com/sagernet/sing-tailscale/key"
+	"github.com/sagernet/sing-tailscale/tailcat/identity"
 	"github.com/sagernet/sing/common"
 	F "github.com/sagernet/sing/common/format"
 	"github.com/sagernet/sing/common/json/badoption"
 	M "github.com/sagernet/sing/common/metadata"
-	"github.com/sagernet/tailscale/derp"
-	"github.com/sagernet/tailscale/derp/derphttp"
-	"github.com/sagernet/tailscale/net/netmon"
-	"github.com/sagernet/tailscale/types/key"
 
 	"github.com/stretchr/testify/require"
-	"go4.org/mem"
 )
 
 func TestTailcat(t *testing.T) {
@@ -48,8 +45,8 @@ func TestTailcat(t *testing.T) {
 	require.NoError(t, err)
 	certHash := sha256.Sum256(certificate.Raw)
 
-	serverKey := tailscale.NewTailcatPrivateKey()
-	clientKey := tailscale.NewTailcatPrivateKey()
+	serverKey := key.NewNode()
+	clientKey := key.NewNode()
 	var presharedKey [32]byte
 	_, err = rand.Read(presharedKey[:])
 	require.NoError(t, err)
@@ -93,11 +90,11 @@ func TestTailcat(t *testing.T) {
 			Type: C.TypeTailcat,
 			Tag:  "tailcat-in",
 			Options: &option.TailcatInboundOptions{
-				PrivateKey:   tailscale.EncodeTailcatKey(serverKey),
-				PreSharedKey: tailscale.EncodeTailcatKey(presharedKey),
+				PrivateKey:   identity.EncodeKey(serverKey),
+				PreSharedKey: identity.EncodeKey(presharedKey),
 				Users: []option.TailcatUser{{
 					Name:      "client",
-					PublicKey: tailscale.EncodeTailcatKey(tailscale.TailcatPublicKey(clientKey)),
+					PublicKey: identity.EncodeKey(clientKey.Public()),
 				}},
 				TailcatDERPOptions: option.TailcatDERPOptions{DERPServers: derpServers},
 			},
@@ -110,10 +107,10 @@ func TestTailcat(t *testing.T) {
 			Type: C.TypeTailcat,
 			Tag:  "tailcat-out",
 			Options: &option.TailcatOutboundOptions{
-				PrivateKey:         tailscale.EncodeTailcatKey(clientKey),
-				ServerPublicKey:    tailscale.EncodeTailcatKey(tailscale.TailcatPublicKey(serverKey)),
-				ServerDiscoKey:     tailscale.EncodeTailcatKey(tailscale.TailcatPublicKey(tailscale.TailcatDiscoPrivateKey(serverKey))),
-				PreSharedKey:       tailscale.EncodeTailcatKey(presharedKey),
+				PrivateKey:         identity.EncodeKey(clientKey),
+				ServerPublicKey:    identity.EncodeKey(serverKey.Public()),
+				ServerDiscoKey:     identity.EncodeKey(identity.DiscoKey(serverKey).Public()),
+				PreSharedKey:       identity.EncodeKey(presharedKey),
 				TailcatDERPOptions: option.TailcatDERPOptions{DERPServers: derpServers},
 			},
 		}},
@@ -126,7 +123,7 @@ func TestTailcat(t *testing.T) {
 	// own tailcat address exercises the locally served IPv6 path.
 	targets := []tailcatTarget{
 		{name: "exit-node", listen: loopback, dial: loopback},
-		{name: "server", listen: netip.IPv6Loopback(), dial: tailscale.TailcatAddress(tailscale.TailcatPublicKey(serverKey))},
+		{name: "server", listen: netip.IPv6Loopback(), dial: identity.Address(serverKey.Public())},
 	}
 	t.Run("data-plane", func(t *testing.T) {
 		for _, target := range targets {
@@ -145,44 +142,27 @@ func TestTailcat(t *testing.T) {
 	t.Run("verify-client", func(t *testing.T) {
 		rootCAs := x509.NewCertPool()
 		rootCAs.AddCert(certificate)
-		serverURL := "https://" + net.JoinHostPort(loopback.String(), F.ToString(derpPort)) + "/derp"
+		serverAddress := net.JoinHostPort(loopback.String(), F.ToString(derpPort))
 		for _, testCase := range []struct {
 			name    string
 			key     key.NodePrivate
 			allowed bool
 		}{
-			{"listed", key.NodePrivateFromRaw32(mem.B(clientKey[:])), true},
+			{"listed", clientKey, true},
 			{"unlisted", key.NewNode(), false},
 		} {
 			t.Run(testCase.name, func(t *testing.T) {
 				ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 				defer cancel()
-				derpClient, err := derphttp.NewClient(testCase.key, serverURL, t.Logf, netmon.NewStatic())
+				dialer := tls.Dialer{Config: &tls.Config{ServerName: "localhost", RootCAs: rootCAs}}
+				conn, err := dialer.DialContext(ctx, "tcp", serverAddress)
 				require.NoError(t, err)
-				defer derpClient.Close()
-				derpClient.TLSConfig = &tls.Config{ServerName: "localhost", RootCAs: rootCAs}
-				err = derpClient.Connect(ctx)
-				require.NoError(t, err)
-				type recvResult struct {
-					message derp.ReceivedMessage
-					err     error
-				}
-				received := make(chan recvResult, 1)
-				go func() {
-					message, recvErr := derpClient.Recv()
-					received <- recvResult{message, recvErr}
-				}()
-				var result recvResult
-				select {
-				case result = <-received:
-				case <-ctx.Done():
-					require.FailNow(t, "DERP server did not answer")
-				}
+				derpClient, err := derp.Dial(ctx, conn, "localhost", testCase.key)
 				if testCase.allowed {
-					require.NoError(t, result.err)
-					require.IsType(t, derp.ServerInfoMessage{}, result.message)
+					require.NoError(t, err)
+					derpClient.Close()
 				} else {
-					require.Error(t, result.err)
+					require.Error(t, err)
 				}
 			})
 		}

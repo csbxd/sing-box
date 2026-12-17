@@ -89,12 +89,12 @@ func newEndpointBase(ctx context.Context, router adapter.Router, logger log.Cont
 func (e *endpointBase) initializeDevice(scope *adapter.Scope, writer device.PacketWriter) error {
 	e.deviceOptions.MemoryPressure = oomkiller.MemoryPressure(e.ctx)
 	e.deviceOptions.Configuration.MTU = e.deviceOptions.MTU
+	e.deviceOptions.WriteOutbound = writer
 	tunnelDevice, err := device.New(*e.deviceOptions)
 	if err != nil {
 		return err
 	}
 	scope.Add(tunnelDevice.Close)
-	tunnelDevice.SetPacketWriter(writer)
 	e.device = tunnelDevice
 	e.deviceOptions = nil
 	return nil
@@ -118,7 +118,6 @@ func (e *endpointBase) startReading(scope *adapter.Scope, tunnel packetTunnel) {
 				return
 			}
 			err = e.device.WriteInboundBuffers(buffers)
-			buf.ReleaseMulti(buffers)
 			if err != nil {
 				if E.IsClosedOrCanceled(err) || ctx.Err() != nil {
 					return
@@ -265,7 +264,7 @@ func (e *endpointBase) writeRejectedPackets(rejected []sstp.RejectedPacket) {
 	if len(rejected) == 0 {
 		return
 	}
-	headroom := e.device.FrontHeadroom()
+	headroom := device.InboundHeadroom
 	inet4Address, inet6Address := e.device.PortAddresses()
 	replies := make([]*buf.Buffer, 0, len(rejected))
 	for _, packet := range rejected {

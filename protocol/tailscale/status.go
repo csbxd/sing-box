@@ -4,200 +4,126 @@ package tailscale
 
 import (
 	"context"
+	"maps"
+	"net/netip"
+	"os"
 	"slices"
-	"time"
 
 	"github.com/sagernet/sing-box/adapter"
-	"github.com/sagernet/tailscale/ipn"
-	"github.com/sagernet/tailscale/ipn/ipnstate"
+	"github.com/sagernet/sing-tailscale"
+	"github.com/sagernet/sing-tailscale/control"
+	"github.com/sagernet/sing-tailscale/taildrop"
+	"github.com/sagernet/sing/common"
 )
 
 var _ adapter.TailscaleEndpoint = (*Endpoint)(nil)
 
 func (t *Endpoint) SubscribeTailscaleStatus(ctx context.Context, fn func(*adapter.TailscaleEndpointStatus)) error {
-	localBackend := t.server.ExportLocalBackend()
-	// The notification callback must stay cheap and non-blocking: a
-	// watcher whose queue fills is disconnected by the IPN bus, so
-	// status collection and delivery (which blocks on the subscriber)
-	// run on a separate coalescing goroutine.
-	updateSignal := make(chan struct{}, 1)
-	scheduleUpdate := func() {
-		select {
-		case updateSignal <- struct{}{}:
-		default:
-		}
+	filesChanged := make(chan struct{}, 1)
+	err := t.taildrop.watch(t.taildrop.fileWatchers, filesChanged)
+	if err != nil {
+		return err
 	}
-	go func() {
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-updateSignal:
-			}
-			status := localBackend.Status()
-			result := convertTailscaleStatus(status)
-			result.KeyAuth = t.keyAuth
-			canShareFiles, taildropTargets := t.taildropTargets()
-			result.CanShareFiles = canShareFiles
-			result.WaitingFileCount = t.taildrop.waitingFileCount()
-			result.ReceivingFileCount = t.taildrop.receivingFileCount()
-			result.UnreadFileCount = t.taildrop.unreadFileCount()
-			result.CertDomains = t.server.CertDomains()
-			if len(taildropTargets) > 0 {
-				for _, group := range result.UserGroups {
-					for _, peer := range group.Peers {
-						peer.CanReceiveFiles = taildropTargets[peer.StableID]
-					}
-				}
-			}
-			fn(result)
-		}
-	}()
-	fileSignal := make(chan struct{}, 1)
-	watchErr := t.taildrop.watch(t.taildrop.fileWatchers, fileSignal)
-	if watchErr == nil {
-		defer t.taildrop.unwatch(t.taildrop.fileWatchers, fileSignal)
-		go func() {
-			for {
-				select {
-				case <-ctx.Done():
-					return
-				case <-fileSignal:
-					scheduleUpdate()
-				}
-			}
-		}()
-	}
-	scheduleUpdate()
+	defer t.taildrop.unwatch(t.taildrop.fileWatchers, filesChanged)
 	for {
-		var busError string
-		localBackend.WatchNotifications(ctx, ipn.NotifyInitialState|ipn.NotifyPeerPatches, nil, func(roNotify *ipn.Notify) (keepGoing bool) {
-			if roNotify.ErrMessage != nil {
-				busError = *roNotify.ErrMessage
-				return false
-			}
-			if roNotify.State != nil || roNotify.SelfChange != nil ||
-				len(roNotify.PeersChanged) > 0 || len(roNotify.PeersRemoved) > 0 || len(roNotify.PeerChangedPatch) > 0 ||
-				roNotify.BrowseToURL != nil || roNotify.Prefs != nil {
-				scheduleUpdate()
-			}
-			return true
-		})
-		if ctx.Err() != nil {
-			return ctx.Err()
-		}
-		if busError != "" {
-			t.logger.Warn("restarting status watcher: ", busError)
-		} else {
-			t.logger.Warn("status watcher stopped unexpectedly, restarting")
-		}
+		snapshot := t.client.Snapshot()
+		fn(t.status(snapshot))
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
-		case <-time.After(time.Second):
+		case <-snapshot.Changed:
+		case <-filesChanged:
+			if t.taildrop.isClosed() {
+				return os.ErrClosed
+			}
 		}
-		scheduleUpdate()
 	}
 }
 
-func convertTailscaleStatus(status *ipnstate.Status) *adapter.TailscaleEndpointStatus {
+func (t *Endpoint) status(snapshot *tailscale.Snapshot) *adapter.TailscaleEndpointStatus {
 	result := &adapter.TailscaleEndpointStatus{
-		BackendState: status.BackendState,
-		AuthURL:      status.AuthURL,
+		BackendState:       snapshot.State,
+		AuthURL:            snapshot.AuthURL,
+		KeyAuth:            t.keyAuth,
+		WaitingFileCount:   t.taildrop.waitingFileCount(),
+		ReceivingFileCount: t.taildrop.receivingFileCount(),
+		UnreadFileCount:    t.taildrop.unreadFileCount(),
 	}
-	if status.CurrentTailnet != nil {
-		result.NetworkName = status.CurrentTailnet.Name
-		result.MagicDNSSuffix = status.CurrentTailnet.MagicDNSSuffix
+	network := snapshot.Network
+	if network == nil {
+		return result
 	}
-	if status.Self != nil {
-		result.Self = convertTailscalePeer(status.Self)
+	result.NetworkName = network.Domain
+	result.Self = statusPeer(network.Self)
+	result.Self.Online = snapshot.Online
+	result.MagicDNSSuffix = snapshot.DNS.Suffix
+	if network.DNS != nil {
+		result.CertDomains = network.DNS.CertDomains
 	}
-	groupIndex := make(map[int64]*adapter.TailscaleUserGroup)
-	for _, peerKey := range status.Peers() {
-		peer := status.Peer[peerKey]
-		userID := int64(peer.UserID)
-		group, loaded := groupIndex[userID]
-		if !loaded {
+	result.CanShareFiles = taildrop.Enabled(snapshot)
+	groups := make(map[int64]*adapter.TailscaleUserGroup)
+	for _, id := range slices.Sorted(maps.Keys(network.Peers)) {
+		node := network.Peers[id]
+		group := groups[node.User]
+		if group == nil {
+			profile := network.UserProfiles[node.User]
 			group = &adapter.TailscaleUserGroup{
-				UserID: userID,
+				UserID:        node.User,
+				LoginName:     profile.LoginName,
+				DisplayName:   profile.DisplayName,
+				ProfilePicURL: profile.ProfilePicURL,
 			}
-			if profile, hasProfile := status.User[peer.UserID]; hasProfile {
-				group.LoginName = profile.LoginName
-				group.DisplayName = profile.DisplayName
-				group.ProfilePicURL = profile.ProfilePicURL
-			}
-			groupIndex[userID] = group
+			groups[node.User] = group
 			result.UserGroups = append(result.UserGroups, group)
 		}
-		group.Peers = append(group.Peers, convertTailscalePeer(peer))
+		peer := statusPeer(node)
+		stats := t.client.Stats(node.Key)
+		peer.Active = stats.Active
+		peer.RxBytes = stats.RxBytes
+		peer.TxBytes = stats.TxBytes
+		_, err := taildrop.Target(snapshot, node.StableID)
+		peer.CanReceiveFiles = err == nil
+		if snapshot.ExitNode != nil && snapshot.ExitNode.ID == node.ID {
+			peer.ExitNode = true
+			result.ExitNode = peer
+		}
+		group.Peers = append(group.Peers, peer)
 	}
 	for _, group := range result.UserGroups {
 		slices.SortStableFunc(group.Peers, func(a, b *adapter.TailscalePeer) int {
-			if a.Online != b.Online {
-				if a.Online {
-					return -1
-				}
-				return 1
+			if a.Online == b.Online {
+				return 0
 			}
-			return 0
+			if a.Online {
+				return -1
+			}
+			return 1
 		})
-	}
-	// status.ExitNodeStatus is populated from the cached netmap Peers
-	// slice, which incremental deltas do not update; the live peer map
-	// behind status.Peer sets PeerStatus.ExitNode delta-correctly, so it
-	// is the primary source.
-	for _, peerKey := range status.Peers() {
-		peer := status.Peer[peerKey]
-		if peer.ExitNode {
-			result.ExitNode = convertTailscalePeer(peer)
-			break
-		}
-	}
-	if result.ExitNode == nil && status.ExitNodeStatus != nil {
-		ips := make([]string, 0, len(status.ExitNodeStatus.TailscaleIPs))
-		for _, prefix := range status.ExitNodeStatus.TailscaleIPs {
-			ips = append(ips, prefix.Addr().String())
-		}
-		result.ExitNode = &adapter.TailscalePeer{
-			StableID:     string(status.ExitNodeStatus.ID),
-			TailscaleIPs: ips,
-			Online:       status.ExitNodeStatus.Online,
-			ExitNode:     true,
-		}
 	}
 	return result
 }
 
-func convertTailscalePeer(peer *ipnstate.PeerStatus) *adapter.TailscalePeer {
-	ips := make([]string, len(peer.TailscaleIPs))
-	for i, ip := range peer.TailscaleIPs {
-		ips[i] = ip.String()
+func statusPeer(node *control.Node) *adapter.TailscalePeer {
+	peer := &adapter.TailscalePeer{
+		StableID:       node.StableID,
+		HostName:       node.Hostinfo.Hostname,
+		DNSName:        node.Name,
+		OS:             node.Hostinfo.OS,
+		SSHHostKeys:    node.Hostinfo.SSHHostKeys,
+		Online:         common.PtrValueOrDefault(node.Online),
+		ExitNodeOption: node.ExitNodeOption(),
+		ShareeNode:     node.Hostinfo.ShareeNode,
+		Expired:        node.Expired,
+		UserID:         node.User,
+		TailscaleIPs: common.Map(node.Addresses, func(prefix netip.Prefix) string {
+			return prefix.Addr().String()
+		}),
 	}
-	var keyExpiry int64
-	if peer.KeyExpiry != nil {
-		keyExpiry = peer.KeyExpiry.Unix()
+	if !node.KeyExpiry.IsZero() {
+		peer.KeyExpiry = node.KeyExpiry.Unix()
 	}
-	var lastSeen int64
-	if !peer.LastSeen.IsZero() {
-		lastSeen = peer.LastSeen.Unix()
+	if node.LastSeen != nil {
+		peer.LastSeen = node.LastSeen.Unix()
 	}
-	return &adapter.TailscalePeer{
-		StableID:       string(peer.ID),
-		HostName:       peer.HostName,
-		DNSName:        peer.DNSName,
-		OS:             peer.OS,
-		TailscaleIPs:   ips,
-		SSHHostKeys:    peer.SSH_HostKeys,
-		Online:         peer.Online,
-		ExitNode:       peer.ExitNode,
-		ExitNodeOption: peer.ExitNodeOption,
-		ShareeNode:     peer.ShareeNode,
-		Expired:        peer.Expired,
-		Active:         peer.Active,
-		RxBytes:        peer.RxBytes,
-		TxBytes:        peer.TxBytes,
-		UserID:         int64(peer.UserID),
-		KeyExpiry:      keyExpiry,
-		LastSeen:       lastSeen,
-	}
+	return peer
 }

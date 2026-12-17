@@ -26,7 +26,7 @@ func registerTailcatOutbound(registry *outbound.Registry) {
 }
 
 func registerTailscaleTransport(registry *dns.TransportRegistry) {
-	tailscale.RegistryTransport(registry)
+	tailscale.RegisterDNSTransport(registry)
 }
 
 func registerTailscaleCertificateProvider(registry *certificate.Registry) {

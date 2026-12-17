@@ -17,6 +17,12 @@ func (r *NetworkManager) NetworkEnvironment() uint64 {
 	return r.networkEnvironment
 }
 
+func (r *NetworkManager) GatewayAddresses() []netip.Addr {
+	r.stateAccess.RLock()
+	defer r.stateAccess.RUnlock()
+	return r.gatewayAddresses
+}
+
 func (r *NetworkManager) GatewayMACAddresses() []string {
 	r.stateAccess.RLock()
 	defer r.stateAccess.RUnlock()
@@ -44,12 +50,13 @@ func (r *NetworkManager) updateNetworkEnvironment() {
 		defaultInterface = r.DefaultNetworkInterface()
 	}
 	var (
+		gateways        []netip.Addr
 		gatewayStrings  []string
 		hardwareStrings []string
 		wifiSSID        string
 	)
 	if defaultInterface != nil {
-		gateways := defaultInterface.Gateways
+		gateways = defaultInterface.Gateways
 		if len(gateways) == 0 {
 			gateways = systemGateways(defaultInterface.Interface.Index)
 		}
@@ -88,6 +95,7 @@ func (r *NetworkManager) updateNetworkEnvironment() {
 	r.stateAccess.Lock()
 	changed := environmentHash != r.networkEnvironment
 	r.networkEnvironment = environmentHash
+	r.gatewayAddresses = gateways
 	r.gatewayMACAddresses = hardwareStrings
 	r.stateAccess.Unlock()
 	if !changed {

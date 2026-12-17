@@ -1,0 +1,26 @@
+noise:
+  private_key_path: /var/lib/headscale/noise.key
+prefixes:
+  v4: 100.64.0.0/10
+  v6: fd7a:115c:a1e0::/48
+derp:
+  server:
+    enabled: true
+    region_id: 901
+    region_code: test
+    region_name: Test
+    private_key_path: /var/lib/headscale/derp.key
+    automatically_add_embedded_derp_region: true
+  urls: []
+  auto_update_enabled: false
+disable_check_updates: true
+database:
+  type: sqlite
+  sqlite:
+    path: /var/lib/headscale/db.sqlite
+tls_cert_path: /etc/headscale/cert.pem
+tls_key_path: /etc/headscale/key.pem
+dns:
+  magic_dns: true
+  base_domain: mesh.test
+  override_local_dns: false

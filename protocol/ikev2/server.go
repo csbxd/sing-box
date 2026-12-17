@@ -159,7 +159,7 @@ func (s *ServerEndpoint) buildServerOptions(ctx context.Context, options option.
 			return s.device.NewOutboundQueue(write)
 		},
 		IncomingPacketHeadroom: func() int {
-			return s.device.FrontHeadroom()
+			return device.InboundHeadroom
 		},
 		OnRejectedPackets: func(packets []ikev2.RejectedPacket) {
 			writeRejectedPackets(s.device, s.logger, packets)
@@ -180,12 +180,12 @@ func (s *ServerEndpoint) Start(stage adapter.StartStage, scope *adapter.Scope) e
 		deviceOptions.PacketRearHeadroom = packetRearHeadroom
 		deviceOptions.Route = s.routeOutbound
 		deviceOptions.MemoryPressure = oomkiller.MemoryPressure(s.ctx)
+		deviceOptions.WriteOutbound = s.writePacketBuffersByDestination
 		tunnelDevice, err := device.New(*deviceOptions)
 		if err != nil {
 			return err
 		}
 		scope.Add(tunnelDevice.Close)
-		tunnelDevice.SetPacketWriter(s.writePacketBuffersByDestination)
 		s.device = tunnelDevice
 	case adapter.StartStatePostStart:
 		err := s.device.Start()
@@ -290,7 +290,6 @@ func (s *ServerEndpoint) readLoop(ctx context.Context) {
 			return
 		}
 		err = s.device.WriteInboundBuffers(packetBuffers)
-		buf.ReleaseMulti(packetBuffers)
 		if err != nil {
 			if E.IsCanceled(err) || ctx.Err() != nil {
 				return

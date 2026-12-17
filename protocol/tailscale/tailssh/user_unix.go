@@ -1,48 +1,48 @@
-//go:build with_tailscale && !windows && !android
+//go:build with_tailscale && unix && !android
 
 package tailssh
 
 import (
 	"os"
+	"os/user"
 	"strconv"
 
 	"github.com/sagernet/sing-box/adapter"
-	"github.com/sagernet/tailscale/util/osuser"
 )
 
 func resolveLocalUserNative(username string) (*adapter.PlatformUser, error) {
-	sysUser, shell, err := osuser.LookupByUsernameWithShell(username)
+	account, err := user.Lookup(username)
 	if err != nil {
 		return nil, err
 	}
-	uid, err := strconv.Atoi(sysUser.Uid)
+	uid, err := strconv.Atoi(account.Uid)
 	if err != nil {
 		return nil, err
 	}
-	gid, err := strconv.Atoi(sysUser.Gid)
+	gid, err := strconv.Atoi(account.Gid)
 	if err != nil {
 		return nil, err
 	}
-	var groups []int
-	groupIDs, err := osuser.GetGroupIds(sysUser)
-	if err == nil {
-		groups = make([]int, 0, len(groupIDs))
-		for _, raw := range groupIDs {
-			g, parseErr := strconv.Atoi(raw)
-			if parseErr != nil {
-				continue
-			}
-			groups = append(groups, g)
+	shell, err := loginShell(account)
+	if err != nil {
+		return nil, err
+	}
+	groupIDs, err := account.GroupIds()
+	if err != nil {
+		return nil, err
+	}
+	groups := make([]int, len(groupIDs))
+	for i, groupID := range groupIDs {
+		groups[i], err = strconv.Atoi(groupID)
+		if err != nil {
+			return nil, err
 		}
 	}
-	if shell == "" {
-		shell = defaultShell()
-	}
 	return &adapter.PlatformUser{
-		Username: sysUser.Username,
+		Username: account.Username,
 		Uid:      uid,
 		Gid:      gid,
-		HomeDir:  sysUser.HomeDir,
+		HomeDir:  account.HomeDir,
 		Shell:    shell,
 		Groups:   groups,
 	}, nil
@@ -50,8 +50,7 @@ func resolveLocalUserNative(username string) (*adapter.PlatformUser, error) {
 
 func defaultShell() string {
 	for _, shell := range []string{"/bin/zsh", "/bin/bash", "/bin/sh"} {
-		_, err := os.Stat(shell)
-		if err == nil {
+		if _, err := os.Stat(shell); err == nil {
 			return shell
 		}
 	}

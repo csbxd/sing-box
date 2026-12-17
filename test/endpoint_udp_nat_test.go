@@ -83,6 +83,7 @@ func TestEndpointDeviceUDPNATDataPlane(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	handler := &endpointUDPNATHandler{packets: make(chan endpointUDPNATPacket, 4)}
+	outboundPackets := make(chan []byte, 4)
 	tunnelDevice, err := device.New(device.Options{
 		Context:      ctx,
 		Logger:       logger.NOP(),
@@ -92,6 +93,16 @@ func TestEndpointDeviceUDPNATDataPlane(t *testing.T) {
 		UDPFiltering: tun.NATFilteringAddressAndPortDependent,
 		UDPNATMax:    1,
 		MTU:          1500,
+		WriteOutbound: func(packetBuffers []*buf.Buffer) error {
+			for _, packetBuffer := range packetBuffers {
+				payload, isUDP := endpointUDPPayload(packetBuffer.Bytes())
+				packetBuffer.Release()
+				if isUDP {
+					outboundPackets <- payload
+				}
+			}
+			return nil
+		},
 		Configuration: device.Configuration{
 			MTU:     1500,
 			Address: []netip.Prefix{netip.MustParsePrefix("10.8.0.1/24")},
@@ -100,17 +111,6 @@ func TestEndpointDeviceUDPNATDataPlane(t *testing.T) {
 	require.NoError(t, err)
 	t.Cleanup(func() {
 		require.NoError(t, tunnelDevice.Close())
-	})
-	outboundPackets := make(chan []byte, 4)
-	tunnelDevice.SetPacketWriter(func(packetBuffers []*buf.Buffer) error {
-		for _, packetBuffer := range packetBuffers {
-			payload, isUDP := endpointUDPPayload(packetBuffer.Bytes())
-			packetBuffer.Release()
-			if isUDP {
-				outboundPackets <- payload
-			}
-		}
-		return nil
 	})
 
 	source := netip.MustParseAddrPort("10.8.0.2:40000")
@@ -163,7 +163,6 @@ func writeEndpointUDPPacket(t *testing.T, tunnelDevice device.Device, source net
 	copy(udpHeader.Payload(), payload)
 	packetBuffer := buf.As(packet)
 	require.NoError(t, tunnelDevice.WriteInboundBuffers([]*buf.Buffer{packetBuffer}))
-	packetBuffer.Release()
 }
 
 func endpointUDPPacketBuffer(conn N.PacketConn, payload string) *buf.Buffer {

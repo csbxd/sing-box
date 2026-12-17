@@ -23,6 +23,7 @@ type NetworkManager interface {
 	DefaultNetworkInterface() *NetworkInterface
 	NetworkInterfaces() []NetworkInterface
 	NetworkEnvironment() uint64
+	GatewayAddresses() []netip.Addr
 	GatewayMACAddresses() []string
 	AutoDetectInterface() bool
 	AutoDetectInterfaceFunc() control.Func

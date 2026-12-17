@@ -14,19 +14,17 @@ import (
 
 	"github.com/sagernet/sing/common"
 	E "github.com/sagernet/sing/common/exceptions"
-	"github.com/sagernet/tailscale/util/winutil"
-	"github.com/sagernet/tailscale/util/winutil/winenv"
 
 	winio "github.com/tailscale/go-winio"
 	"golang.org/x/sys/windows"
 )
 
 const (
+	profileNoUI                = 1
 	windowsLogonSource         = "singbox"
 	kerberosPackageName        = "Kerberos"
 	msv1PackageName            = "MICROSOFT_AUTHENTICATION_PACKAGE_V1_0"
-	kerbS4ULogon        int32  = 12
-	msv1S4ULogonMessage int32  = 12
+	s4uLogonMessage     int32  = 12
 	s4uCheckLogonHours  uint32 = 0x2
 	networkLogon        int32  = 3
 	tokenSourceLength          = 8
@@ -40,18 +38,22 @@ type (
 	lsaOperationalMode uint32
 )
 
-type kerberosS4ULogon struct {
+type s4uLogon struct {
 	MessageType int32
 	Flags       uint32
-	ClientUPN   windows.NTUnicodeString
-	ClientRealm windows.NTUnicodeString
+	Username    windows.NTUnicodeString
+	Domain      windows.NTUnicodeString
 }
 
-type msv1S4ULogon struct {
-	MessageType       int32
-	Flags             uint32
-	UserPrincipalName windows.NTUnicodeString
-	DomainName        windows.NTUnicodeString
+type profileInfo struct {
+	Size        uint32
+	Flags       uint32
+	Username    *uint16
+	ProfilePath *uint16
+	DefaultPath *uint16
+	ServerName  *uint16
+	PolicyPath  *uint16
+	Profile     windows.Handle
 }
 
 type tokenSource struct {
@@ -71,7 +73,7 @@ type quotaLimits struct {
 func acquireWindowsUserSession(requestedUser *user.User) (windows.Token, io.Closer, error) {
 	var (
 		primaryToken windows.Token
-		profile      *winutil.UserProfile
+		profile      profileInfo
 	)
 	err := winio.RunWithPrivileges([]string{seTcbPrivilege, seBackupPrivilege, seRestorePrivilege}, func() error {
 		impersonationToken, err := logonWindowsUserS4U(requestedUser)
@@ -90,9 +92,15 @@ func acquireWindowsUserSession(requestedUser *user.User) (windows.Token, io.Clos
 		if !strings.EqualFold(tokenUser.User.Sid.String(), requestedUser.Uid) {
 			return E.New("S4U token identity does not match requested Windows user")
 		}
-		profile, err = winutil.LoadUserProfile(primaryToken, requestedUser)
+		profile.Size = uint32(unsafe.Sizeof(profile))
+		profile.Flags = profileNoUI
+		profile.Username, err = windows.UTF16PtrFromString(requestedUser.Username)
 		if err != nil {
-			return E.Cause(err, "load Windows user profile")
+			return err
+		}
+		result, _, callErr := procLoadUserProfile.Call(uintptr(primaryToken), uintptr(unsafe.Pointer(&profile)))
+		if result == 0 {
+			return E.Cause(callErr, "load Windows user profile")
 		}
 		return nil
 	})
@@ -103,7 +111,13 @@ func acquireWindowsUserSession(requestedUser *user.User) (windows.Token, io.Clos
 		return 0, nil, err
 	}
 	return primaryToken, common.Closer(func() error {
-		profileError := winio.RunWithPrivileges([]string{seBackupPrivilege, seRestorePrivilege}, profile.Close)
+		profileError := winio.RunWithPrivileges([]string{seBackupPrivilege, seRestorePrivilege}, func() error {
+			result, _, callErr := procUnloadUserProfile.Call(uintptr(primaryToken), uintptr(profile.Profile))
+			if result == 0 {
+				return E.Cause(callErr, "unload Windows user profile")
+			}
+			return nil
+		})
 		return E.Errors(profileError, primaryToken.Close())
 	}), nil
 }
@@ -132,44 +146,38 @@ func logonWindowsUserS4U(requestedUser *user.User) (token windows.Token, err err
 	if err != nil {
 		return 0, err
 	}
-	var (
-		packageName                     string
-		authenticationInformation       unsafe.Pointer
-		authenticationInformationLength uint32
-	)
+	packageName := msv1PackageName
+	domain := []uint16{'.', 0}
 	if domainUser {
-		if !winenv.IsDomainJoined() {
+		var joinedName *uint16
+		var joinStatus uint32
+		err = windows.NetGetJoinInformation(nil, &joinedName, &joinStatus)
+		if err != nil {
+			return 0, E.Cause(err, "query Windows domain")
+		}
+		windows.NetApiBufferFree((*byte)(unsafe.Pointer(joinedName)))
+		if joinStatus != windows.NetSetupDomainName {
 			return 0, E.New("cannot log on as a domain user from a Windows device that is not domain joined")
 		}
-		packageName = kerberosPackageName
-		upn, err := samAccountNameToUPN(username)
+		username, err = samAccountNameToUPN(username)
 		if err != nil {
 			return 0, E.Cause(err, "resolve Windows user principal name")
 		}
-		upn16, err := windows.UTF16FromString(upn)
-		if err != nil {
-			return 0, err
-		}
-		logonInfo, logonInfoLen, buffers := winutil.AllocateContiguousBuffer[kerberosS4ULogon](upn16)
-		logonInfo.MessageType = kerbS4ULogon
-		logonInfo.Flags = s4uCheckLogonHours
-		winutil.SetNTString(&logonInfo.ClientUPN, buffers[0])
-		authenticationInformation = unsafe.Pointer(logonInfo)
-		authenticationInformationLength = logonInfoLen
-	} else {
-		packageName = msv1PackageName
-		username16, err := windows.UTF16FromString(username)
-		if err != nil {
-			return 0, err
-		}
-		thisComputer := []uint16{'.', 0}
-		logonInfo, logonInfoLen, buffers := winutil.AllocateContiguousBuffer[msv1S4ULogon](username16, thisComputer)
-		logonInfo.MessageType = msv1S4ULogonMessage
-		logonInfo.Flags = s4uCheckLogonHours
-		winutil.SetNTString(&logonInfo.UserPrincipalName, buffers[0])
-		winutil.SetNTString(&logonInfo.DomainName, buffers[1])
-		authenticationInformation = unsafe.Pointer(logonInfo)
-		authenticationInformationLength = logonInfoLen
+		packageName = kerberosPackageName
+		domain = nil
+	}
+	username16, err := windows.UTF16FromString(username)
+	if err != nil {
+		return 0, err
+	}
+	const headerSize = int(unsafe.Sizeof(s4uLogon{})) / 2
+	data := make([]uint16, headerSize+len(username16)+len(domain))
+	logon := (*s4uLogon)(unsafe.Pointer(&data[0]))
+	logon.MessageType = s4uLogonMessage
+	logon.Flags = s4uCheckLogonHours
+	logon.Username = s4uString(data[headerSize:], username16)
+	if domain != nil {
+		logon.Domain = s4uString(data[headerSize+len(username16):], domain)
 	}
 
 	packageString, err := windows.NewNTString(packageName)
@@ -204,8 +212,8 @@ func logonWindowsUserS4U(requestedUser *user.User) (token windows.Token, err err
 		originName,
 		networkLogon,
 		packageID,
-		authenticationInformation,
-		authenticationInformationLength,
+		unsafe.Pointer(logon),
+		uint32(len(data)*2),
 		nil,
 		&source,
 		&profileBuffer,
@@ -222,6 +230,15 @@ func logonWindowsUserS4U(requestedUser *user.User) (token windows.Token, err err
 		return 0, E.New("S4U logon for ", requestedUser.Username, " failed: ", status, ", substatus: ", subStatus)
 	}
 	return token, nil
+}
+
+func s4uString(dst, value []uint16) windows.NTUnicodeString {
+	size := uint16(copy(dst, value) * 2)
+	return windows.NTUnicodeString{
+		Length:        size - 2,
+		MaximumLength: size,
+		Buffer:        &dst[0],
+	}
 }
 
 func classifyWindowsUser(username string) (sanitizedUsername string, domainUser bool, err error) {
@@ -290,6 +307,10 @@ func duplicatePrimaryToken(impersonationToken windows.Token) (windows.Token, err
 var (
 	modAdvapi32 = windows.NewLazySystemDLL("advapi32.dll")
 	modSecur32  = windows.NewLazySystemDLL("secur32.dll")
+	modUserenv  = windows.NewLazySystemDLL("userenv.dll")
+
+	procLoadUserProfile   = modUserenv.NewProc("LoadUserProfileW")
+	procUnloadUserProfile = modUserenv.NewProc("UnloadUserProfile")
 
 	procAllocateLocallyUniqueID        = modAdvapi32.NewProc("AllocateLocallyUniqueId")
 	procLsaDeregisterLogonProcess      = modSecur32.NewProc("LsaDeregisterLogonProcess")

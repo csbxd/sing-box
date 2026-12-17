@@ -61,6 +61,7 @@ type NetworkManager struct {
 	wifiMonitor             settings.WIFIMonitor
 	wifiState               adapter.WIFIState
 	networkEnvironment      uint64
+	gatewayAddresses        []netip.Addr
 	gatewayMACAddresses     []string
 	stateAccess             sync.RWMutex
 	environmentUpdateAccess sync.Mutex

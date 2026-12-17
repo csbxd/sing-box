@@ -7,17 +7,16 @@ import (
 	"io"
 	"net/http"
 	"slices"
-	"sync"
 	"time"
 
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/option"
+	"github.com/sagernet/sing-tailscale/derp"
 	"github.com/sagernet/sing/common"
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/sagernet/sing/common/json"
 	"github.com/sagernet/sing/common/logger"
 	"github.com/sagernet/sing/service"
-	"github.com/sagernet/tailscale/tailcfg"
 )
 
 const (
@@ -28,20 +27,18 @@ const (
 )
 
 type tailcatDERP struct {
-	region      *tailcfg.DERPRegion
-	regionID    tailcfg.DERPRegionID
+	region      *derp.Region
+	regionID    int
 	mapURL      string
 	mode        string
 	httpClient  option.HTTPClientOptions
 	transport   adapter.HTTPTransport
-	access      sync.Mutex
-	cachedMap   []byte
 	cachedETag  string
 	cachedSince time.Time
 }
 
 func newTailcatDERP(options option.TailcatDERPOptions, mode string) (*tailcatDERP, error) {
-	derp := &tailcatDERP{mode: mode}
+	d := &tailcatDERP{mode: mode}
 	switch {
 	case len(options.DERPServers) > 0 && options.DERPRegion != 0:
 		return nil, E.New("`derp_region` conflicts with `derp_servers`")
@@ -52,12 +49,12 @@ func newTailcatDERP(options option.TailcatDERPOptions, mode string) (*tailcatDER
 		if options.HTTPClient != nil {
 			return nil, E.New("`http_client` conflicts with `derp_servers`")
 		}
-		region := &tailcfg.DERPRegion{RegionID: 1, RegionCode: "1"}
+		d.region = &derp.Region{RegionID: 1, RegionCode: "1"}
 		for _, server := range options.DERPServers {
 			if server.Host == "" {
 				return nil, E.New("missing `host` in `derp_servers`")
 			}
-			region.Nodes = append(region.Nodes, &tailcfg.DERPNode{
+			d.region.Nodes = append(d.region.Nodes, &derp.Node{
 				Name:     server.Host,
 				RegionID: 1,
 				HostName: server.Host,
@@ -68,22 +65,21 @@ func newTailcatDERP(options option.TailcatDERPOptions, mode string) (*tailcatDER
 				DERPPort: int(server.DERPPort),
 			})
 		}
-		derp.region = region
 	case options.DERPRegion > 0:
-		derp.regionID = tailcfg.DERPRegionID(options.DERPRegion)
-		derp.mapURL = options.DERPMapURL
-		if derp.mapURL == "" {
-			derp.mapURL = tailcatDefaultDERPMapURL
+		d.regionID = options.DERPRegion
+		d.mapURL = options.DERPMapURL
+		if d.mapURL == "" {
+			d.mapURL = tailcatDefaultDERPMapURL
 		}
-		derp.httpClient = common.PtrValueOrDefault(options.HTTPClient)
+		d.httpClient = common.PtrValueOrDefault(options.HTTPClient)
 	default:
 		return nil, E.New("one of `derp_region` or `derp_servers` is required")
 	}
-	return derp, nil
+	return d, nil
 }
 
 func (d *tailcatDERP) start(ctx context.Context, logger logger.ContextLogger) error {
-	if d.region != nil {
+	if d.mapURL == "" {
 		return nil
 	}
 	transport, err := service.FromContext[adapter.HTTPClientManager](ctx).ResolveTransport(ctx, logger, d.httpClient)
@@ -94,45 +90,23 @@ func (d *tailcatDERP) start(ctx context.Context, logger logger.ContextLogger) er
 	return nil
 }
 
-func (d *tailcatDERP) resolve(ctx context.Context) (*tailcfg.DERPRegion, error) {
-	if d.region != nil {
+func (d *tailcatDERP) resolve(ctx context.Context) (*derp.Region, error) {
+	if d.mapURL == "" || time.Since(d.cachedSince) < tailcatDERPMapMaxAge {
 		return d.region, nil
 	}
-	derpMap, err := d.fetchMap(ctx)
-	if err != nil {
+	err := d.refresh(ctx)
+	if err != nil && d.region == nil {
 		return nil, E.Cause(err, "fetch DERP map")
 	}
-	region := derpMap.Regions[d.regionID]
-	if region == nil {
-		return nil, E.New("DERP region ", d.regionID, " not found in ", d.mapURL)
-	}
-	if region.RegionID != d.regionID {
-		return nil, E.New("DERP region ", d.regionID, " has mismatched region ID ", region.RegionID, " in ", d.mapURL)
-	}
-	if len(region.Nodes) == 0 {
-		return nil, E.New("DERP region ", d.regionID, " has no nodes in ", d.mapURL)
-	}
-	if slices.Contains(region.Nodes, nil) {
-		return nil, E.New("DERP region ", d.regionID, " has a null node in ", d.mapURL)
-	}
-	return region, nil
+	return d.region, nil
 }
 
-// Mirrors tailcat's cache policy: a copy younger than an hour is used
-// as is, an older one is revalidated with If-None-Match, and any copy
-// serves as a fallback when the fetch fails. The Tailcat-Mode header
-// lets tailcat.dev filter its map for servers.
-func (d *tailcatDERP) fetchMap(ctx context.Context) (*tailcfg.DERPMap, error) {
-	d.access.Lock()
-	defer d.access.Unlock()
-	if d.cachedMap != nil && time.Since(d.cachedSince) < tailcatDERPMapMaxAge {
-		return decodeTailcatDERPMap(d.cachedMap)
-	}
+func (d *tailcatDERP) refresh(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, tailcatDERPMapTimeout)
 	defer cancel()
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, d.mapURL, nil)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	request.Header.Set("Tailcat-Mode", d.mode)
 	if d.cachedETag != "" {
@@ -140,42 +114,30 @@ func (d *tailcatDERP) fetchMap(ctx context.Context) (*tailcfg.DERPMap, error) {
 	}
 	response, err := (&http.Client{Transport: d.transport}).Do(request)
 	if err != nil {
-		return d.staleOr(err)
+		return err
 	}
 	defer response.Body.Close()
-	if response.StatusCode == http.StatusNotModified && d.cachedMap != nil {
+	if response.StatusCode == http.StatusNotModified && d.region != nil {
 		d.cachedSince = time.Now()
-		return decodeTailcatDERPMap(d.cachedMap)
+		return nil
 	}
 	if response.StatusCode != http.StatusOK {
-		return d.staleOr(E.New("unexpected status: ", response.Status))
+		return E.New("unexpected status: ", response.Status)
 	}
-	content, err := io.ReadAll(io.LimitReader(response.Body, tailcatDERPMapMaxSize))
+	var regionMap derp.Map
+	err = json.NewDecoder(io.LimitReader(response.Body, tailcatDERPMapMaxSize)).Decode(&regionMap)
 	if err != nil {
-		return d.staleOr(err)
+		return E.Cause(err, "decode DERP map")
 	}
-	derpMap, err := decodeTailcatDERPMap(content)
-	if err != nil {
-		return d.staleOr(err)
+	region := regionMap.Regions[d.regionID]
+	if region == nil {
+		return E.New("DERP region ", d.regionID, " not found in ", d.mapURL)
 	}
-	d.cachedMap = content
+	if region.RegionID != d.regionID || len(region.Nodes) == 0 || slices.Contains(region.Nodes, nil) {
+		return E.New("invalid DERP region ", d.regionID, " in ", d.mapURL)
+	}
+	d.region = region
 	d.cachedETag = response.Header.Get("Etag")
 	d.cachedSince = time.Now()
-	return derpMap, nil
-}
-
-func (d *tailcatDERP) staleOr(err error) (*tailcfg.DERPMap, error) {
-	if d.cachedMap == nil {
-		return nil, err
-	}
-	return decodeTailcatDERPMap(d.cachedMap)
-}
-
-func decodeTailcatDERPMap(content []byte) (*tailcfg.DERPMap, error) {
-	var derpMap tailcfg.DERPMap
-	err := json.Unmarshal(content, &derpMap)
-	if err != nil {
-		return nil, E.Cause(err, "decode DERP map")
-	}
-	return &derpMap, nil
+	return nil
 }

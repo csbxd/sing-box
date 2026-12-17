@@ -22,14 +22,13 @@ import (
 	"github.com/sagernet/sing/service"
 )
 
-const systemDeviceReadBufferSize = 65535 + tun.PacketOffset
-
 type systemDevice struct {
 	baseDevice
 	stateAccess   sync.RWMutex
 	options       Options
 	dialer        N.Dialer
 	device        tun.Tun
+	writeBatch    func([]*buf.Buffer) error
 	ports         *kernelports.Pool
 	readLoopDone  chan struct{}
 	interfaceName string
@@ -42,6 +41,7 @@ type systemDevice struct {
 func newSystemDevice(options Options) *systemDevice {
 	inet4Address, inet6Address := firstAddresses(options.Configuration.Address)
 	return &systemDevice{
+		baseDevice:   baseDevice{writeOutbound: options.WriteOutbound},
 		options:      options,
 		inet4Address: inet4Address,
 		inet6Address: inet6Address,
@@ -96,6 +96,7 @@ func (d *systemDevice) startLocked() error {
 		return err
 	}
 	d.device = tunInterface
+	d.writeBatch = systemWriter(tunInterface)
 	d.dialer = interfaceDialer
 	d.interfaceName = tunOptions.Name
 	d.options.Logger.Info("started at ", tunOptions.Name)
@@ -112,6 +113,15 @@ func (d *systemDevice) startLocked() error {
 func (d *systemDevice) buildTunOptions() tun.Options {
 	networkManager := service.FromContext[adapter.NetworkManager](d.options.Context)
 	inet4Addresses, inet6Addresses := splitPrefixes(d.options.Configuration.Address)
+	inet4Routes, inet6Routes := splitPrefixes(d.options.Configuration.Routes)
+	var inet4Gateway, inet6Gateway netip.Addr
+	for _, gateway := range d.options.Configuration.Gateway {
+		if gateway.Is4() {
+			inet4Gateway = gateway
+		} else {
+			inet6Gateway = gateway
+		}
+	}
 	return tun.Options{
 		Name:                 d.options.Name,
 		Inet4Address:         inet4Addresses,
@@ -119,8 +129,14 @@ func (d *systemDevice) buildTunOptions() tun.Options {
 		MTU:                  d.options.MTU,
 		GSO:                  true,
 		InterfaceScope:       true,
+		InterfaceRoute:       d.options.InterfaceRoute,
+		Inet4RouteAddress:    inet4Routes,
+		Inet6RouteAddress:    inet6Routes,
+		Inet4Gateway:         inet4Gateway,
+		Inet6Gateway:         inet6Gateway,
 		DNSMode:              tun.DNSModeDisabled,
 		InterfaceMonitor:     networkManager.InterfaceMonitor(),
+		NetworkMonitor:       networkManager.NetworkMonitor(),
 		InterfaceFinder:      networkManager.InterfaceFinder(),
 		Logger:               d.options.Logger,
 		EXP_DisableDNSHijack: true,
@@ -138,12 +154,14 @@ func (d *systemDevice) readLoop(tunInterface tun.Tun, mtu int) {
 		d.readLoopDarwin(darwinTUN)
 		return
 	}
-	frontHeadroom := d.options.PacketFrontHeadroom
-	rearHeadroom := d.options.PacketRearHeadroom
-	readBuffer := make([]byte, systemDeviceReadBufferSize)
+	frontHeadroom := max(tun.PacketOffset, d.options.PacketFrontHeadroom)
+	packetSize := frontHeadroom + mtu + d.options.PacketRearHeadroom
 	for {
-		readN, err := tunInterface.Read(readBuffer)
+		packet := buf.NewSize(packetSize)
+		packet.Resize(frontHeadroom-tun.PacketOffset, 0)
+		readN, err := tunInterface.Read(packet.FreeBytes()[:tun.PacketOffset+mtu])
 		if err != nil {
+			packet.Release()
 			if E.IsClosed(err) {
 				return
 			}
@@ -151,16 +169,15 @@ func (d *systemDevice) readLoop(tunInterface tun.Tun, mtu int) {
 			return
 		}
 		if readN <= tun.PacketOffset {
+			packet.Release()
 			continue
 		}
-		packet := readBuffer[tun.PacketOffset:readN]
-		if d.blockIPv6Enabled() && header.IPVersion(packet) == header.IPv6Version {
+		packet.Resize(frontHeadroom, readN-tun.PacketOffset)
+		if d.blockIPv6Enabled() && header.IPVersion(packet.Bytes()) == header.IPv6Version {
+			packet.Release()
 			continue
 		}
-		packetBuffer := buf.NewSize(frontHeadroom + len(packet) + rearHeadroom)
-		packetBuffer.Resize(frontHeadroom, 0)
-		common.Must1(packetBuffer.Write(packet))
-		err = d.writeOutbound([]*buf.Buffer{packetBuffer})
+		err = d.writeOutbound([]*buf.Buffer{packet})
 		if err != nil {
 			d.options.Logger.Debug(E.Cause(err, "write packet"))
 		}
@@ -249,7 +266,7 @@ func (d *systemDevice) readLoopDarwin(tunInterface tun.DarwinTUN) {
 func (d *systemDevice) UpdateConfiguration(configuration Configuration) error {
 	d.stateAccess.Lock()
 	defer d.stateAccess.Unlock()
-	previousAddresses := d.options.Configuration.Address
+	previous := d.options.Configuration
 	previousMTU := d.options.MTU
 	if configuration.MTU != 0 {
 		d.options.MTU = configuration.MTU
@@ -266,7 +283,7 @@ func (d *systemDevice) UpdateConfiguration(configuration Configuration) error {
 		d.stopLocked()
 		return d.startLocked()
 	}
-	if slices.Equal(previousAddresses, configuration.Address) {
+	if slices.Equal(previous.Address, configuration.Address) && slices.Equal(previous.Routes, configuration.Routes) && slices.Equal(previous.Gateway, configuration.Gateway) {
 		return nil
 	}
 	tunOptions := d.buildTunOptions()
@@ -282,6 +299,7 @@ func (d *systemDevice) stopLocked() error {
 	oldDevice := d.device
 	readLoopDone := d.readLoopDone
 	d.device = nil
+	d.writeBatch = nil
 	d.reconfiguring = true
 	d.stateAccess.Unlock()
 	err := oldDevice.Close()
@@ -297,88 +315,50 @@ func (d *systemDevice) blockIPv6Enabled() bool {
 	return d.options.Configuration.BlockIPv6
 }
 
-func (d *systemDevice) FrontHeadroom() int {
-	d.stateAccess.RLock()
-	tunInterface := d.device
-	d.stateAccess.RUnlock()
-	linuxTUN, isLinuxTUN := tunInterface.(tun.LinuxTUN)
-	if !isLinuxTUN {
-		return d.baseDevice.FrontHeadroom()
-	}
-	return max(d.baseDevice.FrontHeadroom(), linuxTUN.FrontHeadroom())
-}
-
-func (d *systemDevice) WriteInboundBuffers(packetBuffers []*buf.Buffer) error {
-	return d.processInboundBuffers(packetBuffers, d.writeBuffers)
-}
-
 func (d *systemDevice) writeBuffers(packetBuffers []*buf.Buffer) error {
+	defer buf.ReleaseMulti(packetBuffers)
 	d.stateAccess.RLock()
-	tunInterface := d.device
+	write := d.writeBatch
 	reconfiguring := d.reconfiguring
 	d.stateAccess.RUnlock()
-	if tunInterface == nil {
+	if write == nil {
 		if reconfiguring {
 			return nil
 		}
 		return E.New("system device is not ready")
 	}
-	linuxTUN, isLinuxTUN := tunInterface.(tun.LinuxTUN)
-	if isLinuxTUN {
-		headroom := linuxTUN.FrontHeadroom()
-		packets := make([][]byte, len(packetBuffers))
-		var temporaryBuffers []*buf.Buffer
-		for i, packetBuffer := range packetBuffers {
-			if packetBuffer.Start() >= headroom {
-				packetBuffer.ExtendHeader(headroom)
-				packets[i] = packetBuffer.Bytes()
-				packetBuffer.Advance(headroom)
-				continue
-			}
-			temporaryBuffer := buf.NewSize(headroom + packetBuffer.Len())
-			temporaryBuffer.Resize(headroom, 0)
-			_, _ = temporaryBuffer.Write(packetBuffer.Bytes())
-			temporaryBuffer.ExtendHeader(headroom)
-			packets[i] = temporaryBuffer.Bytes()
-			temporaryBuffers = append(temporaryBuffers, temporaryBuffer)
-		}
-		_, err := linuxTUN.BatchWrite(packets, headroom)
-		buf.ReleaseMulti(temporaryBuffers)
-		return err
-	}
-	darwinTUN, isDarwinTUN := tunInterface.(tun.DarwinTUN)
-	if isDarwinTUN {
-		return darwinTUN.BatchWrite(packetBuffers)
-	}
-	for _, packetBuffer := range packetBuffers {
-		err := d.writePacket(packetBuffer.Bytes())
-		if err != nil {
+	return write(packetBuffers)
+}
+
+func systemWriter(tunInterface tun.Tun) func([]*buf.Buffer) error {
+	switch device := tunInterface.(type) {
+	case tun.LinuxTUN:
+		headroom := device.FrontHeadroom()
+		return func(buffers []*buf.Buffer) error {
+			packets := common.Map(buffers, func(buffer *buf.Buffer) []byte {
+				buffer.ExtendHeader(headroom)
+				return buffer.Bytes()
+			})
+			_, err := device.BatchWrite(packets, headroom)
 			return err
 		}
-	}
-	return nil
-}
-
-func (d *systemDevice) writePacket(packet []byte) error {
-	d.stateAccess.RLock()
-	tunInterface := d.device
-	reconfiguring := d.reconfiguring
-	d.stateAccess.RUnlock()
-	if tunInterface == nil {
-		if reconfiguring {
+	case tun.DarwinTUN:
+		return device.BatchWrite
+	default:
+		return func(buffers []*buf.Buffer) error {
+			for _, buffer := range buffers {
+				if tun.PacketOffset > 0 {
+					version := header.IPVersion(buffer.Bytes())
+					tun.PacketFillHeader(buffer.ExtendHeader(tun.PacketOffset), version)
+				}
+				_, err := device.Write(buffer.Bytes())
+				if err != nil {
+					return err
+				}
+			}
 			return nil
 		}
-		return E.New("system device is not ready")
 	}
-	if tun.PacketOffset == 0 {
-		_, err := tunInterface.Write(packet)
-		return err
-	}
-	writeBuffer := make([]byte, tun.PacketOffset+len(packet))
-	tun.PacketFillHeader(writeBuffer[:tun.PacketOffset], header.IPVersion(packet))
-	copy(writeBuffer[tun.PacketOffset:], packet)
-	_, err := tunInterface.Write(writeBuffer)
-	return err
 }
 
 func (d *systemDevice) interfaceDialer(destination M.Socksaddr) (N.Dialer, error) {

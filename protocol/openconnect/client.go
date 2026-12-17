@@ -442,12 +442,12 @@ func (e *Endpoint) Start(stage adapter.StartStage, scope *adapter.Scope) error {
 			return nil
 		})
 		e.deviceOptions.MemoryPressure = oomkiller.MemoryPressure(e.loopContext)
+		e.deviceOptions.WriteOutbound = e.writePacketBuffers
 		tunnelDevice, err := device.New(*e.deviceOptions)
 		if err != nil {
 			return err
 		}
 		scope.Add(tunnelDevice.Close)
-		tunnelDevice.SetPacketWriter(e.writePacketBuffers)
 		e.device = tunnelDevice
 		e.deviceOptions = nil
 	case adapter.StartStatePostStart:
@@ -499,7 +499,6 @@ func (e *Endpoint) readLoop(ctx context.Context) {
 			return
 		}
 		err = e.device.WriteInboundBuffers(packetBuffers)
-		buf.ReleaseMulti(packetBuffers)
 		if err != nil {
 			if E.IsCanceled(err) || ctx.Err() != nil {
 				return

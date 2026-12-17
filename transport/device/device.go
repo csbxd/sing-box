@@ -2,11 +2,14 @@ package device
 
 import (
 	"context"
+	"net"
 	"net/netip"
 	"sync/atomic"
 	"time"
+	"unsafe"
 
 	"github.com/sagernet/sing-tun"
+	"github.com/sagernet/sing-tun/gtcpip/header"
 	"github.com/sagernet/sing/common"
 	"github.com/sagernet/sing/common/buf"
 	"github.com/sagernet/sing/common/control"
@@ -15,22 +18,24 @@ import (
 	N "github.com/sagernet/sing/common/network"
 )
 
+const InboundHeadroom = tun.MaxReturnHeadroom
+
 type PacketWriter func(packetBuffers []*buf.Buffer) error
 
 type Device interface {
 	N.Dialer
+	ListenTCP(local netip.AddrPort) (net.Listener, error)
 	Start() error
 	UpdateConfiguration(configuration Configuration) error
 	WriteInboundBuffers(packetBuffers []*buf.Buffer) error
 	WaitWriteInboundBuffers(packetBuffers []*buf.Buffer) error
-	SetPacketWriter(writer PacketWriter)
+	WritePackets(packets [][]byte) error
 	PortAddresses() (netip.Addr, netip.Addr)
 	IsLocalAddress(address netip.Addr) bool
 	PortMTU() uint32
 	AttachReturn(returnPath tun.Return) error
 	DetachReturn(returnPath tun.Return) error
 	UpstreamPort() any
-	FrontHeadroom() int
 	NewOutboundQueue(handler func(packetBuffers []*buf.Buffer)) *tun.OutboundQueue
 	Close() error
 }
@@ -39,6 +44,7 @@ type Options struct {
 	Context             context.Context
 	Logger              logger.ContextLogger
 	System              bool
+	InterfaceRoute      bool
 	Handler             tun.Handler
 	UDPTimeout          time.Duration
 	ICMPTimeout         time.Duration
@@ -49,25 +55,60 @@ type Options struct {
 	MemoryPressure      func() tun.MemoryPressure
 	Name                string
 	NamePrefix          string
+	InterceptPacket     func(packet []byte, fromSystem bool) bool
 	MTU                 uint32
 	PacketFrontHeadroom int
 	PacketRearHeadroom  int
 	Route               func(packet []byte) *tun.OutboundQueue
 	RouteByDestination  func(destination netip.Addr) *tun.OutboundQueue
+	WriteOutbound       PacketWriter
 	Configuration       Configuration
 }
 
 type Configuration struct {
 	MTU       uint32
 	Address   []netip.Prefix
+	Routes    []netip.Prefix
+	Gateway   []netip.Addr
 	BlockIPv6 bool
 }
 
 func New(options Options) (Device, error) {
-	if !options.System {
-		return newStackDevice(options)
+	var (
+		device Device
+		err    error
+	)
+	if options.System {
+		device, err = newSystemStackDevice(options)
+	} else {
+		device, err = newStackDevice(options)
 	}
-	return newSystemStackDevice(options)
+	if err != nil {
+		return nil, err
+	}
+	return device, nil
+}
+
+func ReplyNoRoute(device Device, packetBuffers []*buf.Buffer) error {
+	if len(packetBuffers) == 0 {
+		return nil
+	}
+	defer buf.ReleaseMulti(packetBuffers)
+	inet4, inet6 := device.PortAddresses()
+	var replies []*buf.Buffer
+	for _, buffer := range packetBuffers {
+		packet := buffer.Bytes()
+		source := inet4
+		if header.IPVersion(packet) == header.IPv6Version {
+			source = inet6
+		}
+		if reply, ok := tun.BuildICMPError(packet, tun.ICMPErrorNoRoute, source, 0, InboundHeadroom); ok {
+			replyBuffer := buf.As(reply)
+			replyBuffer.Advance(InboundHeadroom)
+			replies = append(replies, replyBuffer)
+		}
+	}
+	return device.WriteInboundBuffers(replies)
 }
 
 func newStack(options Options, memoryTun *tun.MemoryTun) (*tun.Go, error) {
@@ -88,57 +129,18 @@ func newStack(options Options, memoryTun *tun.MemoryTun) (*tun.Go, error) {
 }
 
 type baseDevice struct {
-	packetWriter PacketWriter
-	returnState  atomic.Pointer[returnPathState]
+	writeOutbound PacketWriter
+	returnState   atomic.Pointer[returnPathState]
 }
 
-func (d *baseDevice) SetPacketWriter(writer PacketWriter) {
-	d.packetWriter = writer
-}
-
-func (d *baseDevice) writeOutbound(packetBuffers []*buf.Buffer) error {
-	if d.packetWriter == nil {
-		buf.ReleaseMulti(packetBuffers)
-		return E.New("missing packet writer")
+func (d *baseDevice) processInboundBuffers(buffers []*buf.Buffer, write PacketWriter) error {
+	if state := d.returnState.Load(); state != nil {
+		buffers = state.returnBuffers(buffers)
 	}
-	return d.packetWriter(packetBuffers)
-}
-
-func (d *baseDevice) processInboundBuffers(packetBuffers []*buf.Buffer, writeBuffers func(packetBuffers []*buf.Buffer) error) error {
-	if len(packetBuffers) == 0 {
+	if len(buffers) == 0 {
 		return nil
 	}
-	state := d.returnState.Load()
-	if state == nil {
-		return writeBuffers(packetBuffers)
-	}
-	packets := make([][]byte, len(packetBuffers))
-	var temporaryBuffers []*buf.Buffer
-	defer func() {
-		buf.ReleaseMulti(temporaryBuffers)
-	}()
-	for i, packetBuffer := range packetBuffers {
-		if packetBuffer.Start() < state.headroom {
-			temporaryBuffer := buf.NewSize(state.headroom + packetBuffer.Len())
-			temporaryBuffer.Resize(state.headroom, 0)
-			common.Must1(temporaryBuffer.Write(packetBuffer.Bytes()))
-			temporaryBuffers = append(temporaryBuffers, temporaryBuffer)
-			packetBuffer = temporaryBuffer
-		}
-		packetBuffer.ExtendHeader(state.headroom)
-		packets[i] = packetBuffer.Bytes()
-	}
-	unconsumed := state.returnPath.ReturnPackets(packets)
-	if len(unconsumed) == 0 {
-		return nil
-	}
-	unconsumedBuffers := make([]*buf.Buffer, len(unconsumed))
-	for i, packet := range unconsumed {
-		packetBuffer := buf.As(packet)
-		packetBuffer.Advance(state.headroom)
-		unconsumedBuffers[i] = packetBuffer
-	}
-	return writeBuffers(unconsumedBuffers)
+	return write(buffers)
 }
 
 func (d *baseDevice) AttachReturn(returnPath tun.Return) error {
@@ -168,17 +170,29 @@ func (d *baseDevice) DetachReturn(returnPath tun.Return) error {
 	return nil
 }
 
-func (d *baseDevice) FrontHeadroom() int {
-	state := d.returnState.Load()
-	if state == nil {
-		return 0
-	}
-	return state.headroom
-}
-
 type returnPathState struct {
 	returnPath tun.Return
 	headroom   int
+}
+
+func (s *returnPathState) returnBuffers(buffers []*buf.Buffer) []*buf.Buffer {
+	packets := common.Map(buffers, func(buffer *buf.Buffer) []byte {
+		return buffer.From(-s.headroom)
+	})
+	unconsumed := s.returnPath.ReturnPackets(packets)
+	if len(unconsumed) == len(buffers) {
+		return buffers
+	}
+	pending := buffers[:0]
+	for _, buffer := range buffers {
+		if len(unconsumed) > 0 && unsafe.SliceData(buffer.From(-s.headroom)) == unsafe.SliceData(unconsumed[0]) {
+			pending = append(pending, buffer)
+			unconsumed = unconsumed[1:]
+		} else {
+			buffer.Release()
+		}
+	}
+	return pending
 }
 
 func firstAddresses(addresses []netip.Prefix) (netip.Addr, netip.Addr) {

@@ -10,14 +10,14 @@ import (
 	"net/netip"
 	"os/user"
 	"slices"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/sagernet/sing-box/adapter"
+	"github.com/sagernet/sing-tailscale/control"
+	"github.com/sagernet/sing-tailscale/sshpolicy"
 	E "github.com/sagernet/sing/common/exceptions"
-	"github.com/sagernet/tailscale/tailcfg"
 )
 
 const (
@@ -27,8 +27,6 @@ const (
 	ioDrainTimeout       = 30 * time.Second
 	revokeFlushTimeout   = 3 * time.Second
 )
-
-var errUserMismatch = E.New("tailnet policy does not permit the requested user")
 
 type terminationError struct {
 	message string
@@ -41,22 +39,20 @@ func (e *terminationError) Error() string {
 type userLookupFunc func(username string) (*adapter.PlatformUser, error)
 
 type sshConn struct {
+	net.Conn
 	server     *Server
-	netConn    net.Conn
 	authCtx    context.Context
 	authCancel context.CancelFunc
 
-	node            tailcfg.NodeView
-	userProfile     tailcfg.UserProfile
-	sshUser         string
-	srcIP           netip.Addr
-	connID          string
-	action0         *tailcfg.SSHAction
-	action          *tailcfg.SSHAction
-	latchedRule     *tailcfg.SSHRule
-	mappedLocalUser string
-	localUser       *adapter.PlatformUser
-	acceptEnv       []string
+	node        *control.Node
+	self        *control.Node
+	userProfile control.UserProfile
+	sshUser     string
+	srcIP       netip.Addr
+	connID      string
+	decision    *sshpolicy.Decision
+	action      *control.SSHAction
+	localUser   *adapter.PlatformUser
 
 	authCompleted atomic.Bool
 	recheckAccess sync.Mutex
@@ -73,88 +69,35 @@ type activeSession struct {
 	done   chan struct{}
 }
 
-type policyMatch struct {
-	action    *tailcfg.SSHAction
-	rule      *tailcfg.SSHRule
-	localUser string
-	acceptEnv []string
-}
-
-func (c *sshConn) evaluatePolicy(policy *tailcfg.SSHPolicy, lookup userLookupFunc) (*policyMatch, error) {
-	userMismatch := false
-	for _, rule := range policy.Rules {
-		if rule == nil || rule.Action == nil || ruleExpired(rule) {
-			continue
-		}
-		if !c.matchPrincipals(rule.Principals) {
-			continue
-		}
-		if rule.Action.Reject {
-			return &policyMatch{action: rule.Action, rule: rule}, nil
-		}
-		localUser := mapLocalUser(rule.SSHUsers, c.sshUser, lookup)
-		if localUser == "" {
-			userMismatch = true
-			continue
-		}
-		return &policyMatch{
-			action:    rule.Action,
-			rule:      rule,
-			localUser: localUser,
-			acceptEnv: rule.AcceptEnv,
-		}, nil
+func (c *sshConn) evaluatePolicy(lookup userLookupFunc, now time.Time) (*sshpolicy.Decision, *adapter.PlatformUser, error) {
+	snapshot := c.server.snapshot.Load()
+	peer := snapshot.PeerByIP(c.srcIP)
+	if peer == nil || peer.ID != c.node.ID || peer.User != c.node.User || peer.UnsignedPeerAPIOnly || snapshot.Network.Self.ID != c.self.ID {
+		return nil, nil, E.New("SSH peer identity changed")
 	}
-	if userMismatch {
-		return nil, errUserMismatch
+	user, lookupErr := lookup(c.sshUser)
+	decision, err := sshpolicy.Match(snapshot.Network.SSHPolicy, sshpolicy.Request{
+		Self:    snapshot.Network.Self,
+		Peer:    peer,
+		Profile: snapshot.Network.UserProfiles[peer.User],
+		Source:  c.srcIP,
+		SSHUser: c.sshUser,
+		NonRoot: lookupErr == nil && !isRootUser(user),
+	}, now)
+	if err != nil || decision.Action.Reject {
+		return decision, nil, err
 	}
-	return nil, E.New("no matching SSH rule")
-}
-
-func (c *sshConn) matchPrincipals(principals []*tailcfg.SSHPrincipal) bool {
-	for _, principal := range principals {
-		if principal == nil {
-			continue
-		}
-		if principal.Any {
-			return true
-		}
-		if !principal.Node.IsZero() && c.node.Valid() && principal.Node == c.node.StableID() {
-			return true
-		}
-		if principal.NodeIP != "" {
-			principalIP, err := netip.ParseAddr(principal.NodeIP)
-			if err == nil && principalIP == c.srcIP {
-				return true
-			}
-		}
-		if principal.UserLogin != "" && principal.UserLogin == c.userProfile.LoginName {
-			return true
-		}
+	if decision.LocalUser != c.sshUser {
+		user, lookupErr = lookup(decision.LocalUser)
 	}
-	return false
-}
-
-func mapLocalUser(sshUsers map[string]string, requestedUser string, lookup userLookupFunc) string {
-	localUser, loaded := sshUsers[requestedUser]
-	if !loaded {
-		localUser = sshUsers["*"]
+	if lookupErr != nil {
+		return nil, nil, E.Cause(lookupErr, "lookup local user ", decision.LocalUser)
 	}
-	if localUser != "=" {
-		return localUser
-	}
-	user, err := lookup(requestedUser)
-	if err != nil || isRootUser(user) {
-		return ""
-	}
-	return requestedUser
+	return decision, user, nil
 }
 
 func isRootUser(user *adapter.PlatformUser) bool {
 	return user.Username == "root" || user.Uid == 0
-}
-
-func ruleExpired(rule *tailcfg.SSHRule) bool {
-	return rule.RuleExpires != nil && rule.RuleExpires.Before(time.Now())
 }
 
 func isUserMissing(err error) bool {
@@ -199,15 +142,15 @@ func (c *sshConn) completeAuth() {
 	go c.recheckPolicy(c.server.lookupUser)
 }
 
-func (c *sshConn) armRuleExpiryLocked(rule *tailcfg.SSHRule) {
+func (c *sshConn) armRuleExpiryLocked(expires time.Time) {
 	if c.ruleTimer != nil {
 		c.ruleTimer.Stop()
 		c.ruleTimer = nil
 	}
-	if rule == nil || rule.RuleExpires == nil {
+	if expires.IsZero() {
 		return
 	}
-	duration := max(time.Until(*rule.RuleExpires), time.Millisecond)
+	duration := max(time.Until(expires), time.Millisecond)
 	c.ruleTimer = time.AfterFunc(duration, func() {
 		c.recheckPolicy(c.server.lookupUser)
 	})
@@ -230,7 +173,7 @@ func (c *sshConn) stopTimers() {
 func (c *sshConn) close() {
 	c.closeOnce.Do(func() {
 		c.authCancel()
-		c.netConn.Close()
+		c.Conn.Close()
 	})
 }
 
@@ -275,14 +218,14 @@ func (c *sshConn) revoke(reason error) {
 func (c *sshConn) recheckPolicy(lookup userLookupFunc) bool {
 	c.recheckAccess.Lock()
 	defer c.recheckAccess.Unlock()
-	rule, err := c.checkPolicy(lookup)
+	decision, err := c.checkPolicy(lookup)
 	if err != nil {
 		c.revoke(err)
 		return false
 	}
 	c.access.Lock()
 	if !c.teardown {
-		c.armRuleExpiryLocked(rule)
+		c.armRuleExpiryLocked(decision.Expires)
 	}
 	c.access.Unlock()
 	return true
@@ -292,143 +235,25 @@ func (c *sshConn) latchedUser(string) (*adapter.PlatformUser, error) {
 	return c.localUser, nil
 }
 
-func (c *sshConn) checkPolicy(lookup userLookupFunc) (*tailcfg.SSHRule, error) {
-	type lookupResult struct {
-		user *adapter.PlatformUser
-		err  error
-	}
-	lookups := make(map[string]lookupResult)
-	cachedLookup := func(username string) (*adapter.PlatformUser, error) {
-		result, loaded := lookups[username]
-		if !loaded {
-			result.user, result.err = lookup(username)
-			lookups[username] = result
-		}
-		return result.user, result.err
-	}
-	policy := c.server.sshPolicy()
-	if policy == nil {
-		return nil, E.New("no SSH policy")
-	}
-	match, err := c.evaluatePolicy(policy, func(username string) (*adapter.PlatformUser, error) {
-		user, err := cachedLookup(username)
-		if err != nil && !isUserMissing(err) && username == c.mappedLocalUser {
+func (c *sshConn) checkPolicy(lookup userLookupFunc) (*sshpolicy.Decision, error) {
+	now := time.Now()
+	fresh, user, err := c.evaluatePolicy(func(username string) (*adapter.PlatformUser, error) {
+		user, err := lookup(username)
+		if err != nil && !isUserMissing(err) && username == c.decision.LocalUser {
+			c.server.logger.Warn("SSH policy recheck: lookup local user ", username, ": ", err, ", retaining identity")
 			return c.localUser, nil
 		}
 		return user, err
-	})
+	}, now)
 	if err != nil {
 		return nil, err
 	}
-	action := match.action
-	switch {
-	case action.Reject:
-		return nil, E.New("rule changed from accept to reject")
-	case action.Accept && action.HoldAndDelegate != "":
-		return nil, E.New("malformed action: both accept and hold-and-delegate")
-	case !action.Accept && action.HoldAndDelegate == "":
-		return nil, E.New("malformed action: neither accept, reject, nor hold-and-delegate")
-	}
-	if match.localUser != c.mappedLocalUser {
-		return nil, E.New("local user changed from ", c.mappedLocalUser, " to ", match.localUser)
-	}
-	localUser, err := cachedLookup(match.localUser)
+	err = c.decision.Recheck(c.action, fresh, now)
 	if err != nil {
-		if isUserMissing(err) {
-			return nil, E.New("local user ", match.localUser, " no longer exists")
-		}
-		c.server.logger.Warn("SSH policy recheck: lookup local user ", match.localUser, ": ", err, ", retaining identity")
-	} else if localUser.Username != c.localUser.Username || localUser.Uid != c.localUser.Uid || localUser.Gid != c.localUser.Gid {
-		return nil, E.New("local user ", match.localUser, " identity changed")
+		return nil, err
 	}
-	if acceptEnvNarrowed(c.acceptEnv, match.acceptEnv) {
-		return nil, E.New("accept-env pattern removed")
+	if user.Username != c.localUser.Username || user.Uid != c.localUser.Uid || user.Gid != c.localUser.Gid {
+		return nil, E.New("local user ", fresh.LocalUser, " identity changed")
 	}
-	oldRecorders, oldFailure := recordingConfig(c.action0, c.action)
-	freshRecorders, freshFailure := recordingConfig(action, action)
-	if !action.Accept {
-		if c.action0.Accept && (c.latchedRule == nil || !ruleExpired(c.latchedRule)) {
-			return nil, E.New("rule changed from accept to hold-and-delegate")
-		}
-		freshRecorders, freshFailure = recordingConfig(action, c.action)
-	}
-	if recordersChanged(oldRecorders, freshRecorders) {
-		return nil, E.New("session recording obligation changed")
-	}
-	if recordingFailureChanged(oldFailure, freshFailure) {
-		return nil, E.New("recording-failure policy changed")
-	}
-	if !action.Accept {
-		return match.rule, nil
-	}
-	switch {
-	case c.action.AllowLocalPortForwarding && !action.AllowLocalPortForwarding:
-		return nil, E.New("local port forwarding revoked")
-	case c.action.AllowRemotePortForwarding && !action.AllowRemotePortForwarding:
-		return nil, E.New("remote port forwarding revoked")
-	case c.action.AllowAgentForwarding && !action.AllowAgentForwarding:
-		return nil, E.New("agent forwarding revoked")
-	case durationShortened(action.SessionDuration, c.action.SessionDuration):
-		return nil, E.New("session duration cap shortened from ", c.action.SessionDuration, " to ", action.SessionDuration)
-	}
-	return match.rule, nil
-}
-
-func recordingConfig(initial, final *tailcfg.SSHAction) ([]netip.AddrPort, *tailcfg.SSHRecorderFailureAction) {
-	if len(final.Recorders) > 0 {
-		return final.Recorders, final.OnRecordingFailure
-	}
-	return initial.Recorders, initial.OnRecordingFailure
-}
-
-func recordersChanged(old, fresh []netip.AddrPort) bool {
-	if len(old) != len(fresh) {
-		return true
-	}
-	counts := make(map[netip.AddrPort]int, len(old))
-	for _, recorder := range old {
-		counts[recorder]++
-	}
-	for _, recorder := range fresh {
-		if counts[recorder] == 0 {
-			return true
-		}
-		counts[recorder]--
-	}
-	return false
-}
-
-func recordingFailureChanged(old, fresh *tailcfg.SSHRecorderFailureAction) bool {
-	var oldAction, freshAction tailcfg.SSHRecorderFailureAction
-	if old != nil {
-		oldAction = *old
-	}
-	if fresh != nil {
-		freshAction = *fresh
-	}
-	return oldAction != freshAction
-}
-
-func durationShortened(fresh, old time.Duration) bool {
-	if fresh == 0 {
-		return false
-	}
-	return old == 0 || fresh < old
-}
-
-func acceptEnvNarrowed(old, fresh []string) bool {
-	for _, oldPattern := range old {
-		if slices.Contains(fresh, oldPattern) {
-			continue
-		}
-		if strings.ContainsAny(oldPattern, "*?") {
-			return true
-		}
-		if !slices.ContainsFunc(fresh, func(freshPattern string) bool {
-			return matchAcceptEnvPattern(freshPattern, oldPattern)
-		}) {
-			return true
-		}
-	}
-	return false
+	return fresh, nil
 }

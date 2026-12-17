@@ -176,7 +176,7 @@ func (c *ClientEndpoint) buildClientOptions(options option.IKEv2ClientEndpointOp
 		MTU:                  options.MTU,
 		Timing:               buildTimingOptions(options.IKEv2ProtocolOptions),
 		IncomingPacketHeadroom: func() int {
-			return c.device.FrontHeadroom()
+			return device.InboundHeadroom
 		},
 		OnTunnelConfiguration: c.handleTunnelConfiguration,
 	}, nil
@@ -323,12 +323,12 @@ func (c *ClientEndpoint) Start(stage adapter.StartStage, scope *adapter.Scope) e
 			return nil
 		})
 		c.deviceOptions.MemoryPressure = oomkiller.MemoryPressure(c.ctx)
+		c.deviceOptions.WriteOutbound = c.writePacketBuffers
 		tunnelDevice, err := device.New(*c.deviceOptions)
 		if err != nil {
 			return err
 		}
 		scope.Add(tunnelDevice.Close)
-		tunnelDevice.SetPacketWriter(c.writePacketBuffers)
 		c.device = tunnelDevice
 		c.deviceOptions = nil
 	case adapter.StartStatePostStart:
@@ -369,7 +369,6 @@ func (c *ClientEndpoint) readLoop(ctx context.Context) {
 			return
 		}
 		err = c.device.WriteInboundBuffers(packetBuffers)
-		buf.ReleaseMulti(packetBuffers)
 		if err != nil {
 			if E.IsCanceled(err) || ctx.Err() != nil {
 				return

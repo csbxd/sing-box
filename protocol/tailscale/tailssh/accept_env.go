@@ -3,13 +3,14 @@
 package tailssh
 
 import (
-	"slices"
 	"strings"
+
+	"github.com/sagernet/sing-tailscale/sshpolicy"
 )
 
 const maxAcceptEnvNameLen = 256
 
-func acceptClientEnv(pair string, acceptEnv []string) bool {
+func acceptClientEnv(pair string, decision *sshpolicy.Decision) bool {
 	name, value, found := strings.Cut(pair, "=")
 	if !found || len(name) > maxAcceptEnvNameLen || strings.ContainsRune(pair, 0) || isDangerousEnvVar(name) || forbiddenEnvKey(name) {
 		return false
@@ -26,9 +27,7 @@ func acceptClientEnv(pair string, acceptEnv []string) bool {
 			return true
 		}
 	}
-	return slices.ContainsFunc(acceptEnv, func(pattern string) bool {
-		return matchAcceptEnvPattern(pattern, name)
-	})
+	return decision.AllowsEnv(name)
 }
 
 func isDangerousEnvVar(name string) bool {
@@ -54,33 +53,4 @@ func forbiddenEnvKey(name string) bool {
 		}
 	}
 	return false
-}
-
-func matchAcceptEnvPattern(pattern string, target string) bool {
-	var (
-		patternIndex, targetIndex int
-		starPattern               = -1
-		starTarget                = -1
-	)
-	for targetIndex < len(target) {
-		switch {
-		case patternIndex < len(pattern) && pattern[patternIndex] == '*':
-			starPattern = patternIndex
-			starTarget = targetIndex
-			patternIndex++
-		case patternIndex < len(pattern) && (pattern[patternIndex] == '?' || pattern[patternIndex] == target[targetIndex]):
-			patternIndex++
-			targetIndex++
-		case starPattern >= 0:
-			patternIndex = starPattern + 1
-			starTarget++
-			targetIndex = starTarget
-		default:
-			return false
-		}
-	}
-	for patternIndex < len(pattern) && pattern[patternIndex] == '*' {
-		patternIndex++
-	}
-	return patternIndex == len(pattern)
 }

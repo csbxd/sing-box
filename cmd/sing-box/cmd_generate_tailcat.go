@@ -4,8 +4,8 @@ import (
 	"crypto/rand"
 	"os"
 
-	"github.com/sagernet/sing-box/log"
-	"github.com/sagernet/sing-box/protocol/tailscale"
+	"github.com/sagernet/sing-tailscale/key"
+	"github.com/sagernet/sing-tailscale/tailcat/identity"
 
 	"github.com/spf13/cobra"
 )
@@ -19,24 +19,14 @@ var commandGenerateTailcatKeyPair = &cobra.Command{
 	Short: "Generate Tailcat key pair",
 	Args:  cobra.NoArgs,
 	Run: func(cmd *cobra.Command, args []string) {
-		err := generateTailcatKey()
-		if err != nil {
-			log.Fatal(err)
-		}
+		privateKey := key.NewNode()
+		publicKey := privateKey.Public()
+		var presharedKey [32]byte
+		rand.Read(presharedKey[:])
+		os.Stdout.WriteString("PrivateKey: " + identity.EncodeKey(privateKey) + "\n")
+		os.Stdout.WriteString("PublicKey: " + identity.EncodeKey(publicKey) + "\n")
+		os.Stdout.WriteString("DiscoKey: " + identity.EncodeKey(identity.DiscoKey(privateKey).Public()) + "\n")
+		os.Stdout.WriteString("PreSharedKey: " + identity.EncodeKey(presharedKey) + "\n")
+		os.Stdout.WriteString("Address: " + identity.Address(publicKey).String() + "\n")
 	},
-}
-
-func generateTailcatKey() error {
-	privateKey := tailscale.NewTailcatPrivateKey()
-	var presharedKey [32]byte
-	_, err := rand.Read(presharedKey[:])
-	if err != nil {
-		return err
-	}
-	os.Stdout.WriteString("PrivateKey: " + tailscale.EncodeTailcatKey(privateKey) + "\n")
-	os.Stdout.WriteString("PublicKey: " + tailscale.EncodeTailcatKey(tailscale.TailcatPublicKey(privateKey)) + "\n")
-	os.Stdout.WriteString("DiscoKey: " + tailscale.EncodeTailcatKey(tailscale.TailcatPublicKey(tailscale.TailcatDiscoPrivateKey(privateKey))) + "\n")
-	os.Stdout.WriteString("PreSharedKey: " + tailscale.EncodeTailcatKey(presharedKey) + "\n")
-	os.Stdout.WriteString("Address: " + tailscale.TailcatAddress(tailscale.TailcatPublicKey(privateKey)).String() + "\n")
-	return nil
 }

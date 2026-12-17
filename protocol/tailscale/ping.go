@@ -8,8 +8,6 @@ import (
 	"time"
 
 	"github.com/sagernet/sing-box/adapter"
-	"github.com/sagernet/tailscale/ipn/ipnstate"
-	"github.com/sagernet/tailscale/tailcfg"
 )
 
 func (t *Endpoint) StartTailscalePing(ctx context.Context, peerIP string, fn func(*adapter.TailscalePingResult)) error {
@@ -17,40 +15,34 @@ func (t *Endpoint) StartTailscalePing(ctx context.Context, peerIP string, fn fun
 	if err != nil {
 		return err
 	}
-	localClient, err := t.server.LocalClient()
-	if err != nil {
+	if err = t.waitReady(ctx); err != nil {
 		return err
 	}
 	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()
 	for {
-		result, pingErr := localClient.Ping(ctx, ip, tailcfg.PingDisco)
+		ping, pingErr := t.client.Ping(ctx, ip)
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		if pingErr != nil {
-			fn(&adapter.TailscalePingResult{
-				Error: pingErr.Error(),
-			})
-		} else {
-			fn(convertPingResult(result))
+		result := &adapter.TailscalePingResult{
+			LatencyMs:      float64(ping.Latency) / float64(time.Millisecond),
+			IsDirect:       ping.Endpoint.IsValid() && ping.VNI == 0,
+			PeerRelay:      ping.PeerRelay(),
+			DERPRegionID:   int32(ping.DERPRegionID),
+			DERPRegionCode: ping.DERPRegionCode,
 		}
+		if result.IsDirect {
+			result.Endpoint = ping.Endpoint.String()
+		}
+		if pingErr != nil {
+			result.Error = pingErr.Error()
+		}
+		fn(result)
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
 		case <-ticker.C:
 		}
-	}
-}
-
-func convertPingResult(result *ipnstate.PingResult) *adapter.TailscalePingResult {
-	return &adapter.TailscalePingResult{
-		LatencyMs:      result.LatencySeconds * 1000,
-		IsDirect:       result.Endpoint != "",
-		Endpoint:       result.Endpoint,
-		PeerRelay:      result.PeerRelay,
-		DERPRegionID:   int32(result.DERPRegionID),
-		DERPRegionCode: result.DERPRegionCode,
-		Error:          result.Err,
 	}
 }

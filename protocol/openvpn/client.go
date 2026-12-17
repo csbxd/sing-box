@@ -152,7 +152,7 @@ func NewClientEndpoint(ctx context.Context, router adapter.Router, logger log.Co
 		},
 	}
 	clientOptions.IncomingPacketHeadroom = func() int {
-		return clientEndpoint.device.FrontHeadroom()
+		return device.InboundHeadroom
 	}
 	client, err := ovpn.NewClient(clientOptions)
 	if err != nil {
@@ -616,12 +616,12 @@ func (c *ClientEndpoint) Start(stage adapter.StartStage, scope *adapter.Scope) e
 			return nil
 		})
 		c.deviceOptions.MemoryPressure = oomkiller.MemoryPressure(c.ctx)
+		c.deviceOptions.WriteOutbound = c.writePacketBuffers
 		tunnelDevice, err := device.New(*c.deviceOptions)
 		if err != nil {
 			return err
 		}
 		scope.Add(tunnelDevice.Close)
-		tunnelDevice.SetPacketWriter(c.writePacketBuffers)
 		c.device = tunnelDevice
 		c.deviceOptions = nil
 	case adapter.StartStatePostStart:
@@ -670,7 +670,6 @@ func (c *ClientEndpoint) readLoop(ctx context.Context) {
 			return
 		}
 		err = c.device.WriteInboundBuffers(packetBuffers)
-		buf.ReleaseMulti(packetBuffers)
 		if err != nil {
 			if E.IsCanceled(err) || ctx.Err() != nil {
 				return

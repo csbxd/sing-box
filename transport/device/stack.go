@@ -33,7 +33,8 @@ type stackDevice struct {
 
 func newStackDevice(options Options) (*stackDevice, error) {
 	device := &stackDevice{
-		options: options,
+		baseDevice: baseDevice{writeOutbound: options.WriteOutbound},
+		options:    options,
 	}
 	device.inet4Address, device.inet6Address = firstAddresses(options.Configuration.Address)
 	device.memoryTun = tun.NewMemoryTun(tun.MemoryTunOptions{
@@ -91,20 +92,20 @@ func (d *stackDevice) UpdateConfiguration(configuration Configuration) error {
 }
 
 func (d *stackDevice) WriteInboundBuffers(packetBuffers []*buf.Buffer) error {
-	return d.processInboundBuffers(packetBuffers, d.writeBuffers)
+	return d.processInboundBuffers(packetBuffers, d.memoryTun.WriteBuffers)
 }
 
 func (d *stackDevice) WaitWriteInboundBuffers(packetBuffers []*buf.Buffer) error {
-	return d.processInboundBuffers(packetBuffers, d.waitWriteBuffers)
+	return d.processInboundBuffers(packetBuffers, d.memoryTun.WaitWriteBuffers)
 }
 
-func (d *stackDevice) writeBuffers(packetBuffers []*buf.Buffer) error {
-	_, err := d.memoryTun.WritePackets(common.Map(packetBuffers, (*buf.Buffer).Bytes))
-	return err
-}
-
-func (d *stackDevice) waitWriteBuffers(packetBuffers []*buf.Buffer) error {
-	return d.memoryTun.WaitWritePackets(common.Map(packetBuffers, (*buf.Buffer).Bytes))
+func (d *stackDevice) WritePackets(packets [][]byte) error {
+	return d.options.WriteOutbound(common.Map(packets, func(packet []byte) *buf.Buffer {
+		buffer := buf.NewSize(d.options.PacketFrontHeadroom + len(packet) + d.options.PacketRearHeadroom)
+		buffer.Resize(d.options.PacketFrontHeadroom, 0)
+		common.Must1(buffer.Write(packet))
+		return buffer
+	}))
 }
 
 func (d *stackDevice) DialContext(ctx context.Context, network string, destination M.Socksaddr) (net.Conn, error) {
