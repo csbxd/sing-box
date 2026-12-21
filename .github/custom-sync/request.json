@@ -1,18 +1,12 @@
 {
   "schema": 2,
-  "request_id": "dec21-core-stable-testing-reviewed",
+  "request_id": "dec21-core-custom-reviewed",
   "targets": [
     {
-      "branch": "stable",
-      "expected_head": "977cf932a85d2dedbbf4dc9b91556d9681b8c080",
-      "upstream_sha": "9ec0aff352428d9bf89f952a1934ab1e3910b4c6",
-      "expected_tree": "83d19ab4f493ca783746e65d74a3f5b2e22d60bc"
-    },
-    {
-      "branch": "testing",
-      "expected_head": "ff477f620c8b15f220b2ba892734ecd13375ef0d",
+      "branch": "custom-dev",
+      "expected_head": "ebf5df676f7f133c4ab837f5fe77b892196edf68",
       "upstream_sha": "3f298717e44ff57ea78d33d7ae7fba3e316477f1",
-      "expected_tree": "ebebf9f080fa25b80e2678bd9bd03fcdd9c57d51"
+      "expected_tree": "d2d56519b74da926e3d997b01238c0517620c92f"
     }
   ]
 }
