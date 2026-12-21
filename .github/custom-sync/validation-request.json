@@ -1,15 +1,10 @@
 {
   "schema": 2,
-  "request_id": "dec21-core-stable-testing",
+  "request_id": "dec21-core-docs-scaffold",
   "targets": [
     {
-      "branch": "stable",
-      "expected_head": "977cf932a85d2dedbbf4dc9b91556d9681b8c080",
-      "upstream_sha": "9ec0aff352428d9bf89f952a1934ab1e3910b4c6"
-    },
-    {
-      "branch": "testing",
-      "expected_head": "ff477f620c8b15f220b2ba892734ecd13375ef0d",
+      "branch": "custom-dev",
+      "expected_head": "ebf5df676f7f133c4ab837f5fe77b892196edf68",
       "upstream_sha": "3f298717e44ff57ea78d33d7ae7fba3e316477f1"
     }
   ]
