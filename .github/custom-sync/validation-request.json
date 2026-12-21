@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "request_id": "dec21-core-custom-diagnostics",
+  "request_id": "dec21-core-sd-bind-address",
   "targets": [
     {
       "branch": "custom-dev",
