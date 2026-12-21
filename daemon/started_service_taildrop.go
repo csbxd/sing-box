@@ -201,6 +201,11 @@ func (s *StartedService) SendTaildropFiles(
 		return err
 	}
 
+	streamCtx, cancel, err := provider.ActiveContext(streamCtx)
+	if err != nil {
+		return err
+	}
+	defer cancel()
 	var sendAccess sync.Mutex
 	sendMessage := func(message *TaildropSendServerMessage) {
 		sendAccess.Lock()
@@ -216,6 +221,9 @@ func (s *StartedService) SendTaildropFiles(
 	}
 	for index, file := range start.Files {
 		fileIndex := int32(index)
+		if err = streamCtx.Err(); err != nil {
+			return err
+		}
 		chunkSource.beginFile()
 		var lastProgress time.Time
 		err = provider.SendTaildropFile(streamCtx, start.PeerStableID, file.Name, file.Size, chunkSource, func(sentBytes int64) {
@@ -333,6 +341,11 @@ func (s *StartedService) DownloadTaildropFile(
 	if err != nil {
 		return err
 	}
+	ctx, cancel, err := provider.ActiveContext(server.Context())
+	if err != nil {
+		return err
+	}
+	defer cancel()
 	file, size, err := provider.OpenTaildropFile(request.Name)
 	if err != nil {
 		return taildropError(err)
@@ -344,6 +357,9 @@ func (s *StartedService) DownloadTaildropFile(
 	}
 	buffer := make([]byte, TaildropChunkSize)
 	for {
+		if err = ctx.Err(); err != nil {
+			return err
+		}
 		n, readErr := file.Read(buffer)
 		if n > 0 {
 			err = server.Send(&DownloadTaildropFileChunk{Data: buffer[:n]})

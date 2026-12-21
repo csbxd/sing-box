@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing/common"
 	"github.com/sagernet/sing/common/buf"
 	E "github.com/sagernet/sing/common/exceptions"
@@ -62,7 +63,14 @@ func (s *StartedService) StartTailscaleSSHSession(
 
 	peerAddr := M.ParseSocksaddrHostPort(start.PeerAddress, 22)
 
-	sessionCtx, cancel := context.WithCancel(ctx)
+	provider, loaded := endpoint.(adapter.TailscaleEndpoint)
+	if !loaded {
+		return E.New("endpoint does not support tailscale")
+	}
+	sessionCtx, cancel, err := provider.ActiveContext(ctx)
+	if err != nil {
+		return err
+	}
 	defer cancel()
 
 	var sendAccess sync.Mutex
@@ -82,11 +90,13 @@ func (s *StartedService) StartTailscaleSSHSession(
 		return nil
 	}
 
-	peerConn, err := endpoint.DialContext(ctx, N.NetworkTCP, peerAddr)
+	peerConn, err := endpoint.DialContext(sessionCtx, N.NetworkTCP, peerAddr)
 	if err != nil {
 		return finishWithError(E.Cause(err, "dial peer").Error())
 	}
 
+	stop := context.AfterFunc(sessionCtx, func() { peerConn.Close() })
+	defer stop()
 	var lastBanner string
 	config := &ssh.ClientConfig{
 		User: start.Username,
@@ -211,7 +221,7 @@ func (s *StartedService) StartTailscaleSSHSession(
 		Message: &TailscaleSSHServerMessage_Ready{Ready: &TailscaleSSHReady{}},
 	})
 
-	workersWg.Go(func() {
+	go func() {
 		for {
 			msg, recvErr := server.Recv()
 			if recvErr == io.EOF {
@@ -241,7 +251,7 @@ func (s *StartedService) StartTailscaleSSHSession(
 				}))
 			}
 		}
-	})
+	}()
 
 	pumpReader := func(reader io.Reader) {
 		buffer := buf.Get(buf.BufferSize)
@@ -297,7 +307,7 @@ func (s *StartedService) StartTailscaleSSHSession(
 
 	go func() {
 		<-sessionCtx.Done()
-		common.Close(peerConn, sshSession, sshClient)
+		common.Close(sshSession, sshClient)
 	}()
 
 	workersWg.Wait()
