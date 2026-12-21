@@ -71,13 +71,30 @@ jobs:
           bun-version: '1.4.5'
       - name: Build the migrated documentation without publication
         if: steps.candidates.outputs.custom_source != ''
-        working-directory: docs
         run: |
           set -euo pipefail
-          test ! -e ../mkdocs.yml
-          test ! -e configuration/sd.md
-          test ! -e configuration/sd.zh.md
-          test -s content/docs/configuration/sd.mdx
-          test -s content/translations/configuration/sd.zh-Hans.mdx
+          test ! -e mkdocs.yml
+          test ! -e docs/configuration/sd.md
+          test ! -e docs/configuration/sd.zh.md
+          files=(content/docs/configuration/sd.mdx content/translations/configuration/sd.zh-Hans.mdx)
+          for path in "${files[@]}"; do test -s "docs/$path"; done
+          if [[ -f docs/package.json ]]; then
+            cd docs
+          else
+            # Upstream moved its site off-tree. Test the exact replayed fork
+            # pages in the last independently validated Fumadocs scaffold.
+            git merge-base --is-ancestor 514c21af679a451eda879f178310882f1b436759 HEAD
+            test "$(git rev-parse HEAD:docs/changelog.md)" = e86e423386b1fec00104631954c4079de3d6d61d
+            scaffold=ad69de6fb3e59d7236f5b5314bbb5ed9dad61666
+            root="$(mktemp -d "${RUNNER_TEMP}/docs-scaffold.XXXXXX")"
+            git archive "$scaffold" docs | tar -x -C "$root"
+            test -s "$root/docs/package.json"
+            test -s "$root/docs/bun.lock"
+            for path in "${files[@]}"; do
+              install -D -m 0644 "docs/$path" "$root/docs/$path"
+              cmp "docs/$path" "$root/docs/$path"
+            done
+            cd "$root/docs"
+          fi
           bun install --frozen-lockfile
           bun run build
