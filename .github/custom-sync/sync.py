@@ -210,7 +210,18 @@ def replay_commit(original, work, branch, upstream, policy):
         original_unaffected = patch_id_excluding(original, work, paths)
         replayed_unaffected = patch_id_excluding(replayed, work, paths)
         if original_unaffected != replayed_unaffected:
-            raise RuntimeError('Patch outside reviewed conflict files changed')
+            def per_file_patch(revision, path):
+                value = run('git', 'show', '--format=', '--binary', '--no-ext-diff',
+                            '--no-textconv', revision, '--', ':(literal)' + path, cwd=work)
+                return run('git', 'patch-id', '--stable', cwd=work, data=value).split()[:1]
+
+            files = set()
+            for revision in (original, replayed):
+                files.update(git('diff-tree', '--no-commit-id', '--name-only', '--no-renames',
+                                 '-r', revision, cwd=work).splitlines())
+            changed = [path for path in sorted(files - set(paths))
+                       if per_file_patch(original, path) != per_file_patch(replayed, path)]
+            raise RuntimeError('Patch outside reviewed conflict files changed: ' + ', '.join(changed))
         for item in files:
             if git('rev-parse', replayed + ':' + item['path'], cwd=work) != item['blob_sha']:
                 raise RuntimeError('Resolved commit differs from pinned reviewed file')
