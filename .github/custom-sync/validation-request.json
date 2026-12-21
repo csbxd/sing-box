@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "request_id": "dec21-core-sd-bind-address",
+  "request_id": "dec21-core-sd-bind-address-v2",
   "targets": [
     {
       "branch": "custom-dev",
