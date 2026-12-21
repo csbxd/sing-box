@@ -207,14 +207,14 @@
     "docs": {
       "branch": "docs",
       "skip": false,
-      "upstream_sha": "b9b8c6a82b3248ef48f55563252dc7a662eb5992",
+      "upstream_sha": "50ac3b3c36f981d6fc995a754b156a18ec63ee52",
       "replay_commits": [],
-      "previous_head": "8ecd39687fff9c2c5a207f8f4dfacd845a2efaf7",
-      "source_sha": "b9b8c6a82b3248ef48f55563252dc7a662eb5992",
-      "source_tree": "27e30578e020fe8b26b92bf6fcb704d47fef6248",
-      "source_fingerprint": "3efa50ae63e76d8efba39d181f3a34ec10438bf004f36fe78f57885c8db6da58",
+      "previous_head": "b9b8c6a82b3248ef48f55563252dc7a662eb5992",
+      "source_sha": "50ac3b3c36f981d6fc995a754b156a18ec63ee52",
+      "source_tree": "60d5875c87ecc3c203ee971973e94dc6ea095c4e",
+      "source_fingerprint": "e7f2182421ae5920a7472f61f3159458bf8c757fc08e6e38109e5cc1475e9953",
       "mapping": [],
-      "backup_branch": "backup/sync-weekly-20261214-core-docs-stable/docs"
+      "backup_branch": "backup/sync-dec21-core-docs-renovate/docs"
     },
     "draft-windows-auto-redirect": {
       "upstream_sha": "b1b6bf07ae7c9166bb4fd732ac9bc0a24991efde",
@@ -252,11 +252,16 @@
       "replay_commits": []
     },
     "renovate/major-github-actions": {
-      "upstream_sha": "e57d165a326278a94e6cb44bfb1f8c8602f3e309",
-      "source_sha": "e57d165a326278a94e6cb44bfb1f8c8602f3e309",
-      "source_tree": "10145c3e38b83a7acdd62211888c29e8038653b6",
-      "source_fingerprint": "b403c1269cc91a21dea5c8e200ba17417c67256155d6e7488d80b477c364bd41",
-      "replay_commits": []
+      "branch": "renovate/major-github-actions",
+      "skip": false,
+      "upstream_sha": "cb12b6a973550d63fc220c6bc95e4f3d922a330a",
+      "replay_commits": [],
+      "previous_head": "e57d165a326278a94e6cb44bfb1f8c8602f3e309",
+      "source_sha": "cb12b6a973550d63fc220c6bc95e4f3d922a330a",
+      "source_tree": "755da95b10dfa6088aedb48abb2eb9a11ef1ad1c",
+      "source_fingerprint": "b09e00f8c8c50b4dee4877414ed5e26946d581304780c8c5f0bc22d70f089f4c",
+      "mapping": [],
+      "backup_branch": "backup/sync-dec21-core-docs-renovate/renovate/major-github-actions"
     },
     "revert-4376-fix-anytls-urltest-results": {
       "upstream_sha": "1e03aac1ddb3034a62f897b1ca078c6d7e22c6c3",
