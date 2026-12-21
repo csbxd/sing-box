@@ -1,16 +1,21 @@
 {
   "schema": 2,
-  "request_id": "dec21-core-independent",
+  "request_id": "dec21-core-custom-candidate",
   "targets": [
     {
-      "branch": "docs",
-      "expected_head": "b9b8c6a82b3248ef48f55563252dc7a662eb5992",
-      "upstream_sha": "50ac3b3c36f981d6fc995a754b156a18ec63ee52"
+      "branch": "custom-dev",
+      "expected_head": "ebf5df676f7f133c4ab837f5fe77b892196edf68",
+      "upstream_sha": "3f298717e44ff57ea78d33d7ae7fba3e316477f1"
     },
     {
-      "branch": "renovate/major-github-actions",
-      "expected_head": "e57d165a326278a94e6cb44bfb1f8c8602f3e309",
-      "upstream_sha": "cb12b6a973550d63fc220c6bc95e4f3d922a330a"
+      "branch": "testing",
+      "expected_head": "ff477f620c8b15f220b2ba892734ecd13375ef0d",
+      "upstream_sha": "3f298717e44ff57ea78d33d7ae7fba3e316477f1"
+    },
+    {
+      "branch": "stable",
+      "expected_head": "977cf932a85d2dedbbf4dc9b91556d9681b8c080",
+      "upstream_sha": "9ec0aff352428d9bf89f952a1934ab1e3910b4c6"
     }
   ]
 }
