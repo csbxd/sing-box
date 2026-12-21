@@ -168,12 +168,12 @@
         {
           "branch": "testing",
           "original": "98a5602deeefd47125c056a0c616e547a7ea697a",
-          "upstream_sha": "d1abdf6e6d0561fc3d7f78062ae9ed26a06d3a1b",
+          "upstream_sha": "3f298717e44ff57ea78d33d7ae7fba3e316477f1",
           "files": [
             {
               "path": ".github/workflows/build.yml",
               "resolved_path": ".github/custom-sync/compatibility/build-testing.yml",
-              "blob_sha": "5733e8e5cdd7f606b588c03d76af8088aad664cd"
+              "blob_sha": "67a151032f3edc9d539d35a34cca65402cd096c4"
             }
           ]
         }
@@ -215,12 +215,12 @@
         {
           "branch": "custom-dev",
           "original": "8eedb38da3d5a7ab6c06356210c93301ed55d733",
-          "upstream_sha": "d1abdf6e6d0561fc3d7f78062ae9ed26a06d3a1b",
+          "upstream_sha": "3f298717e44ff57ea78d33d7ae7fba3e316477f1",
           "files": [
             {
               "path": "box.go",
               "resolved_path": ".github/custom-sync/compatibility/box.go",
-              "blob_sha": "fdbb4e275572c0b7079e71c8ab0bdb7dbda2a70f"
+              "blob_sha": "5a7b047e8b910a3512a02279673018d4f30c84b2"
             }
           ],
           "keep_original_doc_paths": true
@@ -228,12 +228,12 @@
         {
           "branch": "custom-dev",
           "original": "61a73e57fa2ab7407b5352b65c6843778c8b78d4",
-          "upstream_sha": "d1abdf6e6d0561fc3d7f78062ae9ed26a06d3a1b",
+          "upstream_sha": "3f298717e44ff57ea78d33d7ae7fba3e316477f1",
           "files": [
             {
               "path": ".github/workflows/build.yml",
               "resolved_path": ".github/custom-sync/compatibility/build-custom-dev.yml",
-              "blob_sha": "3bb5ea03ca76d39a09b84e0ed2b763af5a087fb4"
+              "blob_sha": "4ee2ea1834bf89036b7f4936cf3441c46e08b3c8"
             }
           ]
         }
