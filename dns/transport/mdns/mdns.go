@@ -14,6 +14,7 @@ import (
 	"github.com/sagernet/sing-box/dns/transport/local/systemconfig"
 	"github.com/sagernet/sing-box/log"
 	"github.com/sagernet/sing-box/option"
+	"github.com/sagernet/sing-tun"
 	"github.com/sagernet/sing/common"
 	"github.com/sagernet/sing/common/buf"
 	"github.com/sagernet/sing/common/control"
@@ -290,9 +291,9 @@ func (t *Transport) queryTargets() ([]queryTarget, error) {
 }
 
 func (t *Transport) fetchInterfaces() ([]control.Interface, error) {
-	finder := t.networkManager.InterfaceFinder()
 	var interfaces []control.Interface
 	if len(t.interfaceNames) > 0 {
+		finder := t.networkManager.InterfaceFinder()
 		for _, interfaceName := range t.interfaceNames {
 			iface, err := finder.ByName(interfaceName)
 			if err != nil {
@@ -306,13 +307,12 @@ func (t *Transport) fetchInterfaces() ([]control.Interface, error) {
 			interfaces = append(interfaces, *iface)
 		}
 	} else {
-		var myInterfaces []string
-		interfaceMonitor := t.networkManager.InterfaceMonitor()
-		if interfaceMonitor != nil {
-			myInterfaces = interfaceMonitor.MyInterfaces()
+		hostInterfaces, err := tun.ExternalInterfaces(t.networkManager.InterfaceFinder(), t.networkManager.InterfaceMonitor(), "")
+		if err != nil {
+			return nil, E.Cause(err, "mdns: list interfaces")
 		}
-		interfaces = common.Filter(finder.Interfaces(), func(iface control.Interface) bool {
-			return isUsableInterface(iface) && iface.Flags&net.FlagPointToPoint == 0 && !slices.Contains(myInterfaces, iface.Name)
+		interfaces = common.Filter(hostInterfaces, func(iface control.Interface) bool {
+			return isUsableInterface(iface) && iface.Flags&net.FlagPointToPoint == 0
 		})
 	}
 	if len(interfaces) == 0 {

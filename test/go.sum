@@ -126,6 +126,8 @@ github.com/google/go-cmp v0.4.0/go.mod h1:v8dTdLbMG2kIc/vJvl+f65V22dbkXbowE6jgT/
 github.com/google/go-cmp v0.6.0/go.mod h1:17dUlkBOakJ0+DkrSSNjCkIjxS6bF9zb3elmeNGIjoY=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
 github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
+github.com/google/go-tpm v0.9.8 h1:slArAR9Ft+1ybZu0lBwpSmpwhRXaa85hWtMinMyRAWo=
+github.com/google/go-tpm v0.9.8/go.mod h1:h9jEsEECg7gtLis0upRBQU+GhYVH6jMjrFxI8u6bVUY=
 github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
 github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=
 github.com/grpc-ecosystem/grpc-gateway/v2 v2.26.3 h1:5ZPtiqj0JL5oKWmcsq4VMaAW5ukBEgSGXEN89zeH1Jo=
@@ -299,6 +301,8 @@ github.com/sagernet/sing-ikev2 v0.0.0-20261228060406-4b5d003e80a8 h1:8oHvzSh2dnl
 github.com/sagernet/sing-ikev2 v0.0.0-20261228060406-4b5d003e80a8/go.mod h1:kHl0bBqg0L/IWwA8eNZPFfsz0pc9jB9i8tdecH53aYE=
 github.com/sagernet/sing-mux v0.3.10-0.20261223024355-29cb9368ad34 h1:T60n+ZeCLavZrTdIEwjrj1tSJkdO/Iosxbl56Norug8=
 github.com/sagernet/sing-mux v0.3.10-0.20261223024355-29cb9368ad34/go.mod h1:jricpwCOndDsTEM1TM3piJvhL/2Mm7OhLkm+JadJJ1Q=
+github.com/sagernet/sing-netbird v0.0.0-20261228060115-37a6c81e716d h1:2xBEU1BtsOzTYlg+9mudI3KyZNNsr3CJ36oBwqDgShE=
+github.com/sagernet/sing-netbird v0.0.0-20261228060115-37a6c81e716d/go.mod h1:/nXFm/wgtaCXRezp9fD1AiIfnimeTL7xRBVhGo0PB1A=
 github.com/sagernet/sing-openconnect v0.1.1-0.20261228060237-5457b804831f h1:lwkRdXZWg/0Oh72NizWz83TdLa2S4NarZ551Y+ksicg=
 github.com/sagernet/sing-openconnect v0.1.1-0.20261228060237-5457b804831f/go.mod h1:ReTIMbOo8OZs50vtemGpY/nh0K/77YAoHJVqHWC9Fbc=
 github.com/sagernet/sing-openvpn v0.1.1-0.20261228060224-8a2dcd8c262c h1:7rAjrpGx17hO/hzl5999lOl96ZahfyNuPkPhAmpAh/w=
