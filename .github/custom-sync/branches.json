@@ -152,31 +152,21 @@
     "stable": {
       "upstream_branch": "stable",
       "replay_commits": [
+        "963adc7cb679eca4ed25fa2155a22a8843141c8c",
         "cc9529990cca8510c2f14290e2c4d6950da03540",
         "a3821e4405e74660726c5b9337181ae2c5306652",
-        "03084bb02bc2fc2e628c4d047a482f1a127ac49d"
+        "03084bb02bc2fc2e628c4d047a482f1a127ac49d",
+        "e52b6d6a036ccdc4acfa15055831186a6d78a7e2"
       ]
     },
     "testing": {
       "upstream_branch": "testing",
       "replay_commits": [
+        "d2c892166ae02e216c42ffededcb8ddd1c39bd34",
         "98a5602deeefd47125c056a0c616e547a7ea697a",
         "be4fdc3e20120d6021b85835eb420dfc350f50a6",
-        "03084bb02bc2fc2e628c4d047a482f1a127ac49d"
-      ],
-      "resolutions": [
-        {
-          "branch": "testing",
-          "original": "98a5602deeefd47125c056a0c616e547a7ea697a",
-          "upstream_sha": "3f298717e44ff57ea78d33d7ae7fba3e316477f1",
-          "files": [
-            {
-              "path": ".github/workflows/build.yml",
-              "resolved_path": ".github/custom-sync/compatibility/build-testing.yml",
-              "blob_sha": "67a151032f3edc9d539d35a34cca65402cd096c4"
-            }
-          ]
-        }
+        "03084bb02bc2fc2e628c4d047a482f1a127ac49d",
+        "d5d6e6eaac62f690477a6be2f9d90a75a68d248f"
       ]
     },
     "unstable": {
