@@ -1,12 +1,18 @@
 {
   "schema": 2,
-  "request_id": "dec28-independent-core",
+  "request_id": "dec28-core-stable-testing-live",
   "targets": [
     {
-      "branch": "renovate/major-github-actions",
-      "expected_head": "cb12b6a973550d63fc220c6bc95e4f3d922a330a",
-      "upstream_sha": "497a0ddada7e3fbbdde855cea1558adbb1bdb2fc",
-      "expected_tree": "6cb1e84b7cc6896fc6dc6996910121b18e90c119"
+      "branch": "stable",
+      "expected_head": "8a9d133feb51e6fe8b9df74deb553050e81faad2",
+      "upstream_sha": "404d5d746671e0b4d8e158a7abb7ca402fa4e69c",
+      "expected_tree": "445cdda58ee6b5f1c4c61b3ab14c89b0176d065c"
+    },
+    {
+      "branch": "testing",
+      "expected_head": "d2b1f2aa2b95c63c80f554a0ff826432853276dc",
+      "upstream_sha": "20061654e0aa2892c59952fe3eaa64dac67214a6",
+      "expected_tree": "982902d9485633cc8dffda1763288c68a448b112"
     }
   ]
 }
