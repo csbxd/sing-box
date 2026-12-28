@@ -1,12 +1,12 @@
 {
   "schema": 2,
-  "request_id": "dec21-core-custom-reviewed",
+  "request_id": "dec28-independent-core",
   "targets": [
     {
-      "branch": "custom-dev",
-      "expected_head": "ebf5df676f7f133c4ab837f5fe77b892196edf68",
-      "upstream_sha": "3f298717e44ff57ea78d33d7ae7fba3e316477f1",
-      "expected_tree": "d2d56519b74da926e3d997b01238c0517620c92f"
+      "branch": "renovate/major-github-actions",
+      "expected_head": "cb12b6a973550d63fc220c6bc95e4f3d922a330a",
+      "upstream_sha": "497a0ddada7e3fbbdde855cea1558adbb1bdb2fc",
+      "expected_tree": "6cb1e84b7cc6896fc6dc6996910121b18e90c119"
     }
   ]
 }
