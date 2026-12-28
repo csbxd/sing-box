@@ -99,6 +99,11 @@ without a bound node address reject `sd` rather than silently ignoring it.
 dial fields such as `detour`, interface binding and connect timeout apply to API
 requests. Bootstrap DNS and detours must not depend on the same SD provider.
 
+Use plain outbound tags in the SD bootstrap dependency graph. Parameterized
+outbound references in that graph are rejected because their derived outbound
+may have dependencies that differ from the base. Other unrelated outbound
+references are unaffected.
+
 This reads the data published by [natpunch/natcf](https://github.com/csbxd/natpunch/tree/main/natcf):
 
 * IP: `GET /zones/{zone_id}/dns_records/{record_id}`, A or AAAA `content`, including proxied records.

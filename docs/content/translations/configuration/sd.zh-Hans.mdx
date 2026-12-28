@@ -94,6 +94,9 @@ Snell、SSH、AnyTLS、TUIC、Hysteria、Hysteria2，以及 MASQUE 客户端 end
 以及用于解析 API 地址的独立 `domain_resolver`。API 连接支持 `detour`、接口绑定、连接超时等拨号字段。
 引导 DNS 和 detour 不能反过来依赖当前 SD Provider。
 
+SD 引导依赖图中使用普通出站标签。该依赖图中的参数化出站引用会被拒绝，
+因为派生出站的依赖可能与原出站不同。不影响与 SD 引导无关的出站引用。
+
 读取方式与 [natpunch/natcf](https://github.com/csbxd/natpunch/tree/main/natcf) 发布的数据对应：
 
 - IP：读取指定 A/AAAA 记录的 `content`，包括开启代理的记录。
