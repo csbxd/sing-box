@@ -55,6 +55,25 @@ jobs:
       - name: Existing core release planner tests
         if: steps.candidates.outputs.custom_source != ''
         run: python3 -m unittest discover -v -s .github/custom-release -p 'test_*.py'
+      - name: Verify selected NetBird build registration and Android tag inheritance
+        if: steps.candidates.outputs.custom_source != ''
+        run: |
+          set -euo pipefail
+          tags="$(cat release/DEFAULT_BUILD_TAGS_OTHERS)"
+          if [[ -f include/netbird.go ]]; then
+            go list -tags "$tags" -f '{{range .GoFiles}}{{println .}}{{end}}' ./include | grep -Fx netbird.go
+            python3 - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path("experimental/libbox/ffi.json").read_text())
+          tags = set(config["build"]["tags"])
+          for name in ("android-main", "android-legacy"):
+              variant = next(p for p in config["platforms"] if p["id"] == name)
+              effective = (tags | set(variant.get("tags_append", []))) - set(variant.get("tags_remove", []))
+              assert "with_netbird" in effective, name
+              print(name, "with_netbird")
+          PY
+          fi
       - name: Full core Go tests
         if: steps.candidates.outputs.custom_source != ''
         run: go test -v -exec sudo -tags "$(cat release/DEFAULT_BUILD_TAGS_OTHERS)" -ldflags "$(cat release/LDFLAGS)" ./...
@@ -83,7 +102,7 @@ jobs:
           else
             # Upstream moved its site off-tree. Test the exact replayed fork
             # pages in the last independently validated Fumadocs scaffold.
-            git merge-base --is-ancestor 514c21af679a451eda879f178310882f1b436759 HEAD
+            git merge-base --is-ancestor 03b04d5a32d6ee5bc3fc4de80d6cbe54c7c33124 HEAD
             test "$(git rev-parse HEAD:docs/changelog.md)" = e86e423386b1fec00104631954c4079de3d6d61d
             scaffold=ad69de6fb3e59d7236f5b5314bbb5ed9dad61666
             root="$(mktemp -d "${RUNNER_TEMP}/docs-scaffold.XXXXXX")"
