@@ -80,7 +80,7 @@ type DialerOptionsWrapper interface {
 }
 
 type DialerOptions struct {
-	Detour OutboundReference `json:"detour,omitzero"`
+	Detour string `json:"detour,omitempty" reference:"outbound"`
 	AbstractDialerOptions
 }
 

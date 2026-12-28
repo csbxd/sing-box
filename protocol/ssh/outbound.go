@@ -301,8 +301,8 @@ func (s *Outbound) DialContext(ctx context.Context, network string, destination 
 	go io.Copy(io.Discard, channel.Stderr())
 	keepSession := adapter.KeepSessionFromContext(ctx)
 	return &chanConnWrapper{
-		Channel: channel,
-		ctx:     channelCtx,
+		ReadWriter: channel,
+		ctx:        channelCtx,
 		close: sync.OnceValue(func() error {
 			cancel()
 			err := channel.Close()
@@ -317,7 +317,7 @@ func (s *Outbound) ListenPacket(ctx context.Context, destination M.Socksaddr) (n
 }
 
 type chanConnWrapper struct {
-	ssh.Channel
+	io.ReadWriter
 	ctx   context.Context
 	close func() error
 }
