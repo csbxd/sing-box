@@ -14,11 +14,20 @@ func ValidateOptions(options option.Options) error {
 		return nil
 	}
 	graph := make(map[string][]string)
+	parameterized := make(map[string]bool)
+	addReference := func(node string, reference option.OutboundReference) {
+		if reference.Tag != "" {
+			graph[node] = append(graph[node], "outbound/"+reference.Tag)
+		}
+		// Discovery must not assume a derived outbound shares the base's dependency graph.
+		// Keep existing tag-only bootstraps supported and fail closed for reachable parameters.
+		if len(reference.Parameters) != 0 {
+			parameterized[node] = true
+		}
+	}
 	var roots []string
 	addDialer := func(node string, dialer option.DialerOptions) {
-		if dialer.Detour != "" {
-			graph[node] = append(graph[node], "outbound/"+dialer.Detour)
-		}
+		addReference(node, dialer.Detour)
 		if dialer.ServiceDiscovery != nil {
 			graph[node] = append(graph[node], "sd/"+dialer.ServiceDiscovery.Server)
 		}
@@ -45,23 +54,35 @@ func ValidateOptions(options option.Options) error {
 	for i, outbound := range options.Outbounds {
 		node := "outbound/" + tagOrIndex(outbound.Tag, i)
 		addOptions(node, outbound.Options)
-		var members []string
+		var members []option.OutboundReference
 		switch group := outbound.Options.(type) {
 		case *option.SelectorOutboundOptions:
 			members = group.Outbounds
 		case *option.URLTestOutboundOptions:
 			members = group.Outbounds
 		}
-		for _, tag := range members {
-			graph[node] = append(graph[node], "outbound/"+tag)
+		for _, reference := range members {
+			addReference(node, reference)
 		}
 	}
 	for i, endpoint := range options.Endpoints {
-		addOptions("outbound/"+tagOrIndex(endpoint.Tag, i), endpoint.Options)
+		node := "outbound/" + tagOrIndex(endpoint.Tag, i)
+		addOptions(node, endpoint.Options)
+		if netbird, ok := endpoint.Options.(*option.NetBirdEndpointOptions); ok {
+			for _, dialerOptions := range []*option.DialerOptions{netbird.RelayDialer, netbird.WireGuardDialer} {
+				if dialerOptions != nil {
+					addDialer(node, *dialerOptions)
+				}
+			}
+		}
 	}
 	if options.DNS != nil {
 		for i, server := range options.DNS.Servers {
-			addOptions("dns/"+tagOrIndex(server.Tag, i), server.Options)
+			node := "dns/" + tagOrIndex(server.Tag, i)
+			addOptions(node, server.Options)
+			if netbird, ok := server.Options.(*option.NetBirdDNSServerOptions); ok {
+				graph[node] = append(graph[node], "outbound/"+netbird.Endpoint)
+			}
 		}
 	}
 	for _, server := range options.ServiceDiscovery.Servers {
@@ -85,6 +106,9 @@ func ValidateOptions(options option.Options) error {
 		edges, exists := graph[node]
 		if !exists {
 			return E.New("sd dependency not found: ", node)
+		}
+		if parameterized[node] {
+			return E.New("parameterized outbound references are not supported in sd bootstrap dependencies: ", node)
 		}
 		state[node] = 1
 		for _, edge := range edges {
