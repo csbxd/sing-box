@@ -13,6 +13,26 @@ CONTROL = 'maintenance/custom-sync'
 UPSTREAM = 'https://github.com/SagerNet/sing-box.git'
 SHA = re.compile(r'[0-9a-f]{40}\Z')
 
+# Owner approved recovery on 2027-01-01 after both refs were observed at
+# exact upstream heads. This does not authorize any future reset or unknown
+# fork edit; the prior accepted source is also archived in the transaction.
+APPROVED_UPSTREAM_RESETS = {
+    "stable": {
+        "source": "83475fc6a21945fc548a60336e95a5f3478758cf",
+        "previous_upstream": "404d5d746671e0b4d8e158a7abb7ca402fa4e69c",
+        "old_tree": "445cdda58ee6b5f1c4c61b3ab14c89b0176d065c",
+        "old_fingerprint": "e3a861930013a4c74975a1412c34487024079a6d86052f5f8bce0bad9bc7dc88",
+        "upstream": "e154af25aba0511eb2d8efd89178c5e2ed619007"
+    },
+    "testing": {
+        "source": "1c3426de8627980a8cf74ed6c0b1d86f7b584344",
+        "previous_upstream": "20061654e0aa2892c59952fe3eaa64dac67214a6",
+        "old_tree": "982902d9485633cc8dffda1763288c68a448b112",
+        "old_fingerprint": "5059bc2f645e910adec12999ed0aff872327ee18d6e5fae40c493afa013a2b50",
+        "upstream": "6ce13cc0689d78a035b90d350103a7a5ac3f592c"
+    }
+}
+
 
 def run(*args, cwd=None, data=None):
     return subprocess.check_output(args, cwd=cwd, input=data)
@@ -91,6 +111,23 @@ def verify_known_history(branch, expected, state):
         files = git('diff-tree', '--no-commit-id', '--name-only', '-r', commit).splitlines()
         if files != ['.github/custom-release/request.json']:
             raise RuntimeError('Only release-request descendants may be ignored')
+
+
+def approved_upstream_reset(branch, expected, upstream, recorded):
+    pin = APPROVED_UPSTREAM_RESETS.get(branch)
+    if not pin or expected != upstream or upstream != pin['upstream']:
+        return False
+    if (recorded['source_sha'] != pin['source'] or
+            recorded['upstream_sha'] != pin['previous_upstream'] or
+            recorded['source_tree'] != pin['old_tree'] or
+            recorded['source_fingerprint'] != pin['old_fingerprint']):
+        return False
+    if upstream == recorded['upstream_sha']:
+        raise RuntimeError('Recovery must be an explicitly reviewed upstream advance')
+    verify_known_history(branch, recorded['source_sha'], recorded)
+    if git('rev-parse', recorded['source_sha'] + '^{tree}') != recorded['source_tree']:
+        raise RuntimeError('Recorded pre-reset tree changed; refusing recovery')
+    return True
 
 
 def remote_head(ref):
@@ -331,7 +368,9 @@ def main(prepare_only=False, request_path='.github/custom-sync/request.json'):
         if advertised != upstream:
             raise RuntimeError('Upstream moved: ' + branch)
         git('fetch', '--no-tags', 'origin', expected, recorded['source_sha'], *replay)
-        verify_known_history(branch, expected, recorded)
+        recovered = approved_upstream_reset(branch, expected, upstream, recorded)
+        if not recovered:
+            verify_known_history(branch, expected, recorded)
         if recorded['upstream_sha'] == upstream and recorded['replay_commits'] == replay:
             if target.get('expected_tree') and target['expected_tree'] != git('rev-parse', expected + '^{tree}'):
                 raise RuntimeError('No-op tree differs from independently audited tree')
@@ -356,6 +395,9 @@ def main(prepare_only=False, request_path='.github/custom-sync/request.json'):
                   'source_sha': new_head, 'source_tree': tree,
                   'source_fingerprint': fingerprint(new_head, work), 'mapping': mapping,
                   'backup_branch': 'backup/sync-' + request['request_id'] + '/' + branch}
+        if recovered:
+            record['recovery_previous_source'] = recorded['source_sha']
+            record['recovery_backup_branch'] = ('backup/recovery-' + request['request_id'] + '/' + branch)
         prepared.append(record)
     result = {'schema': 2, 'request_id': request['request_id'],
               'control_commit': control_head, 'targets': prepared, 'applied': [],
@@ -379,6 +421,11 @@ def main(prepare_only=False, request_path='.github/custom-sync/request.json'):
         git('check-ref-format', backup_ref)
         if git('ls-remote', '--heads', 'origin', backup_ref):
             raise RuntimeError('Backup branch already exists; never replace it')
+        if 'recovery_backup_branch' in record:
+            recovery_ref = 'refs/heads/' + record['recovery_backup_branch']
+            git('check-ref-format', recovery_ref)
+            if git('ls-remote', '--heads', 'origin', recovery_ref):
+                raise RuntimeError('Recovery backup already exists; never replace it')
         state['branches'][record['branch']] = record
     # Prepare state locally. No remote ref has changed at this point.
     state_path.write_text(json.dumps(state, indent=2) + '\n')
@@ -401,6 +448,9 @@ def main(prepare_only=False, request_path='.github/custom-sync/request.json'):
                    '--force-with-lease=refs/heads/' + record['backup_branch'] + ':']
         refspecs += [record['source_sha'] + ':refs/heads/' + record['branch'],
                      record['previous_head'] + ':refs/heads/' + record['backup_branch']]
+        if 'recovery_backup_branch' in record:
+            leases.append('--force-with-lease=refs/heads/' + record['recovery_backup_branch'] + ':')
+            refspecs.append(record['recovery_previous_source'] + ':refs/heads/' + record['recovery_backup_branch'])
     try:
         atomic_push(token, '--atomic', *leases, 'origin', *refspecs)
     except Exception:
@@ -419,6 +469,8 @@ def main(prepare_only=False, request_path='.github/custom-sync/request.json'):
             raise RuntimeError('Source changed after atomic push; inspect audit/state')
         if remote_head(record['backup_branch']) != record['previous_head']:
             raise RuntimeError('Backup verification failed; inspect audit/state')
+        if 'recovery_backup_branch' in record and remote_head(record['recovery_backup_branch']) != record['recovery_previous_source']:
+            raise RuntimeError('Recovery backup verification failed; inspect audit/state')
     for record in prepared:
         if record['skip'] and remote_head(record['branch']) != record['source_sha']:
             raise RuntimeError('No-op source changed during atomic push; inspect audit/state')

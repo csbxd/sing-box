@@ -371,6 +371,67 @@ class TransactionTests(unittest.TestCase):
             self.assertIn("rerere.enabled=false", args)
             self.assertIn("--cleanup=verbatim", args)
 
+    def prepare_observed_reset(self):
+        self.fixture()
+        branch = "stable"
+        prior = self.sources[branch]
+        upstream = self.upstream_heads[branch]
+        self.raw_git("push", "--quiet", "--force", self.origin,
+                     upstream + ":refs/heads/" + branch)
+        self.request["targets"][0]["expected_head"] = upstream
+        self.save_request()
+        state = json.loads(self.initial_state)["branches"][branch]
+        pin = {
+            "source": prior, "previous_upstream": state["upstream_sha"],
+            "old_tree": state["source_tree"],
+            "old_fingerprint": state["source_fingerprint"],
+            "upstream": upstream,
+        }
+        return branch, prior, upstream, pin
+
+    def test_approved_reset_archives_both_heads_in_atomic_replay(self):
+        branch, prior, upstream, pin = self.prepare_observed_reset()
+        with patch.object(sync, "APPROVED_UPSTREAM_RESETS", {branch: pin}):
+            self.invoke()
+        refs = self.refs()
+        recovery = "backup/recovery-" + self.REQUEST_ID + "/" + branch
+        self.assertEqual(self.audit()["status"], "verified")
+        self.assertEqual(refs["refs/heads/" + recovery], prior)
+        self.assertEqual(refs["refs/heads/" + self.backup(branch)], upstream)
+        self.assertEqual(len(self.pushes), 1)
+        self.assertIn("--atomic", self.pushes[0])
+        self.assertIn("--force-with-lease=refs/heads/" + recovery + ":", self.pushes[0])
+        self.assertIn("--force-with-lease=refs/heads/" + branch + ":" + upstream, self.pushes[0])
+        record = json.loads(self.remote_state_bytes())["branches"][branch]
+        self.assertEqual(record["recovery_previous_source"], prior)
+        head = refs["refs/heads/" + branch]
+        replayed = self.g("rev-list", "--reverse", upstream + ".." + head,
+                          cwd=self.work).splitlines()
+        self.assertEqual(len(replayed), len(self.originals[branch]))
+        for original, new in zip(self.originals[branch], replayed):
+            self.assertEqual(self.raw_metadata(original, cwd=self.work),
+                             self.raw_metadata(new, cwd=self.work))
+            self.assertEqual(self.stable_patch_id(original, cwd=self.work),
+                             self.stable_patch_id(new, cwd=self.work))
+
+    def test_unpinned_reset_fails_without_ref_writes(self):
+        branch, prior, upstream, pin = self.prepare_observed_reset()
+        pin["old_fingerprint"] = "0" * 64
+        with patch.object(sync, "APPROVED_UPSTREAM_RESETS", {branch: pin}):
+            self.invoke(failure="merge-base|returned non-zero exit status")
+        self.assert_no_remote_changes()
+        self.assertEqual(self.pushes, [])
+
+    def test_reset_recovery_backup_collision_rejects_whole_transaction(self):
+        branch, prior, upstream, pin = self.prepare_observed_reset()
+        recovery = "backup/recovery-" + self.REQUEST_ID + "/" + branch
+        self.move(self.origin, recovery, prior)
+        expected = self.refs()
+        with patch.object(sync, "APPROVED_UPSTREAM_RESETS", {branch: pin}):
+            self.invoke(failure="Recovery backup already exists")
+        self.assert_no_remote_changes(expected)
+        self.assertEqual(self.pushes, [])
+
     def test_mixed_transaction_does_not_write_unchanged_target_or_backup(self):
         self.fixture(advanced={"custom-dev"})
         self.invoke()

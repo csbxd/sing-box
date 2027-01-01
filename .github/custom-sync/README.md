@@ -227,3 +227,7 @@ upstream concrete route manager. This static review permits read-only candidate
 preparation only: require actual replay metadata/patch checks, full tagged Go
 tests, SD/dialer and lifecycle race tests, and independent exact-tree audit before
 submitting the atomic source synchronization request. No safety check is waived.
+
+## Explicit one-time upstream-reset recovery — 2027-01-01
+
+The owner explicitly confirmed preserving the stable/testing CI safety patches after both fork refs were observed at the exact current upstream commits. The recovery path is pinned to those observed heads and the complete previous accepted source identities (source, upstream, tree, fingerprint). It verifies the recorded source, retains the original replay policy and patch/metadata checks, and archives both the observed upstream-only head and previous reviewed source in the same leased atomic transaction. The normal history verification continues for all other requests. No unknown edit, arbitrary reset, or future reset may use this exception. Require read-only candidate validation and exact expected trees before live use.

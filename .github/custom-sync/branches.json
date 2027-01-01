@@ -162,11 +162,13 @@
     "testing": {
       "upstream_branch": "testing",
       "replay_commits": [
+        "2ee54b371896fe963082609ff0a569e50e609839",
         "d2c892166ae02e216c42ffededcb8ddd1c39bd34",
         "98a5602deeefd47125c056a0c616e547a7ea697a",
         "be4fdc3e20120d6021b85835eb420dfc350f50a6",
         "03084bb02bc2fc2e628c4d047a482f1a127ac49d",
-        "d5d6e6eaac62f690477a6be2f9d90a75a68d248f"
+        "d5d6e6eaac62f690477a6be2f9d90a75a68d248f",
+        "1c7f3d6140f6b638577187d11f6c1e2f70585bf7"
       ]
     },
     "unstable": {

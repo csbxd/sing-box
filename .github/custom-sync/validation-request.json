@@ -1,10 +1,15 @@
 {
   "schema": 2,
-  "request_id": "jan01-early-core-custom-validate",
+  "request_id": "jan01-early-stable-testing-validate",
   "targets": [
     {
-      "branch": "custom-dev",
-      "expected_head": "d5ea417f053f04b92b90e56c3da3f17358adce6e",
+      "branch": "stable",
+      "expected_head": "e154af25aba0511eb2d8efd89178c5e2ed619007",
+      "upstream_sha": "e154af25aba0511eb2d8efd89178c5e2ed619007"
+    },
+    {
+      "branch": "testing",
+      "expected_head": "6ce13cc0689d78a035b90d350103a7a5ac3f592c",
       "upstream_sha": "6ce13cc0689d78a035b90d350103a7a5ac3f592c"
     }
   ]
