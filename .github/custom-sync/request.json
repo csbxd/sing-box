@@ -1,12 +1,18 @@
 {
   "schema": 2,
-  "request_id": "jan01-early-core-custom-live",
+  "request_id": "jan01-early-stable-testing-live",
   "targets": [
     {
-      "branch": "custom-dev",
-      "expected_head": "d5ea417f053f04b92b90e56c3da3f17358adce6e",
+      "branch": "stable",
+      "expected_head": "e154af25aba0511eb2d8efd89178c5e2ed619007",
+      "upstream_sha": "e154af25aba0511eb2d8efd89178c5e2ed619007",
+      "expected_tree": "b89890bf3d0e965b831f958a8bc042c00c921953"
+    },
+    {
+      "branch": "testing",
+      "expected_head": "6ce13cc0689d78a035b90d350103a7a5ac3f592c",
       "upstream_sha": "6ce13cc0689d78a035b90d350103a7a5ac3f592c",
-      "expected_tree": "5fc7f25d06b51dc1c1a8824811b95e93f3102ee6"
+      "expected_tree": "e266575dcdd14705eb7bc2206b02f712bd5ec3a5"
     }
   ]
 }
