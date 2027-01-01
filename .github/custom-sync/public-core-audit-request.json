@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "request_id": "dec28-beta6c1-core-public",
-  "tag": "v1.15.0-beta.6.c1",
-  "source_sha": "f86ec2c787a559c058e4123e982061045cb1a0c9",
-  "source_tree": "c77e3b9fadab75738095b59254fb03f58183cb46",
-  "source_fingerprint": "9afe10d9c5d13ded420a525170c5e1c09959f8cf997c0a5c701db2af5144363f"
+  "request_id": "jan01-early-beta8c1-core-public",
+  "tag": "v1.15.0-beta.8.c1",
+  "source_sha": "9650a7dad6b9e79614d3ac59a613e858d50ccc98",
+  "source_tree": "5fc7f25d06b51dc1c1a8824811b95e93f3102ee6",
+  "source_fingerprint": "f93842efa4939e40a7097be091da8478ea27ef942db23672644af7911c97e233"
 }
