@@ -141,6 +141,7 @@ func (m *ReferenceManager) update() {
 		mode = clashMode.Mode()
 	}
 	outboundManager := service.FromContext[adapter.OutboundManager](m.ctx)
+	endpointManager := service.FromContext[adapter.EndpointManager](m.ctx)
 	inboundManager := service.FromContext[adapter.InboundManager](m.ctx)
 	serviceManager := service.FromContext[adapter.ServiceManager](m.ctx)
 	transportManager := service.FromContext[adapter.DNSTransportManager](m.ctx)
@@ -164,14 +165,13 @@ func (m *ReferenceManager) update() {
 		}
 	}
 	var onDemandEndpoints []adapter.OnDemandEndpoint
-	for _, outbound := range outboundManager.Outbounds() {
-		if onDemandEndpoint, isOnDemandEndpoint := outbound.(adapter.OnDemandEndpoint); isOnDemandEndpoint && onDemandEndpoint.OnDemand() {
+	for _, endpoint := range endpointManager.Endpoints() {
+		onDemandEndpoint, isOnDemandEndpoint := endpoint.(adapter.OnDemandEndpoint)
+		if isOnDemandEndpoint && onDemandEndpoint.OnDemand() {
 			onDemandEndpoints = append(onDemandEndpoints, onDemandEndpoint)
 			continue
 		}
-		if _, isEndpoint := outbound.(adapter.Endpoint); isEndpoint {
-			outboundQueue = append(outboundQueue, outbound.Tag())
-		}
+		outboundQueue = append(outboundQueue, endpoint.Tag())
 	}
 	referrers := []any{httpClientManager}
 	for _, inbound := range inboundManager.Inbounds() {
