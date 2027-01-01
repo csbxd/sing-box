@@ -1,11 +1,11 @@
 {
   "schema": 2,
-  "request_id": "dec28-core-custom-validate-c",
+  "request_id": "jan01-early-core-custom-validate",
   "targets": [
     {
       "branch": "custom-dev",
-      "expected_head": "427b14a734bb28fd1204a118bdef221f786bd2dc",
-      "upstream_sha": "20061654e0aa2892c59952fe3eaa64dac67214a6"
+      "expected_head": "d5ea417f053f04b92b90e56c3da3f17358adce6e",
+      "upstream_sha": "6ce13cc0689d78a035b90d350103a7a5ac3f592c"
     }
   ]
 }

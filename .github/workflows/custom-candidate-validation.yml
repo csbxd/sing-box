@@ -102,7 +102,7 @@ jobs:
           else
             # Upstream moved its site off-tree. Test the exact replayed fork
             # pages in the last independently validated Fumadocs scaffold.
-            git merge-base --is-ancestor 03b04d5a32d6ee5bc3fc4de80d6cbe54c7c33124 HEAD
+            git merge-base --is-ancestor c8438ff1eb569c492bae8e263b38e1b1f6bd62e9 HEAD
             test "$(git rev-parse HEAD:docs/changelog.md)" = e86e423386b1fec00104631954c4079de3d6d61d
             scaffold=ad69de6fb3e59d7236f5b5314bbb5ed9dad61666
             root="$(mktemp -d "${RUNNER_TEMP}/docs-scaffold.XXXXXX")"
